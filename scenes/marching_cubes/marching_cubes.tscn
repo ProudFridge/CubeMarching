@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://pjthywco8jwj"]
+
+[ext_resource type="Script" uid="uid://dm24qr3l7kpwi" path="res://scenes/marching_cubes/marching_cubes.gd" id="1_h0uhf"]
+
+[node name="MarchingCubes" type="Node3D" unique_id=1687235407]
+script = ExtResource("1_h0uhf")

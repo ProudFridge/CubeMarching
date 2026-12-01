@@ -8,11 +8,6 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
-# Called every frame. 'delta' is the elapsed time since the previous frame.
-func _process(delta: float) -> void:
-	pass
-
-
 # Copied from https://docs.godotengine.org/en/stable/tutorials/3d/using_transforms.html
 var rotation_x: float = 0
 var rotation_y: float = 0
@@ -31,7 +26,6 @@ func _input(event: InputEvent) -> void:
 		# Rotate in y then in x
 		rotate_object_local(Vector3(0, 1, 0), rotation_x)
 		rotate_object_local(Vector3(1, 0, 0), rotation_y)
-		
 	
 	# Release the cursor
 	if event.is_action_pressed("ui_cancel"):
