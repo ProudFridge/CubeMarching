@@ -8,7 +8,32 @@
 
 [sub_resource type="WorldBoundaryShape3D" id="WorldBoundaryShape3D_2m7xh"]
 
+[sub_resource type="Gradient" id="Gradient_kelw5"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.36956522, 0.6304348, 1)
+colors = PackedColorArray(0.14406255, 0.14406255, 0.14406255, 1, 0.36956522, 0.36956522, 0.36956522, 1, 0.6304348, 0.6304348, 0.6304348, 1, 1, 1, 1, 1)
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_0sr1o"]
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_7h61r"]
+noise = SubResource("FastNoiseLite_0sr1o")
+color_ramp = SubResource("Gradient_kelw5")
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_7h61r"]
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_sul5r"]
+noise = SubResource("FastNoiseLite_7h61r")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_7h61r"]
+albedo_texture = SubResource("NoiseTexture2D_7h61r")
+emission_energy_multiplier = 16.0
+normal_enabled = true
+normal_texture = SubResource("NoiseTexture2D_sul5r")
+bent_normal_enabled = true
+bent_normal_texture = SubResource("NoiseTexture2D_sul5r")
+
 [sub_resource type="QuadMesh" id="QuadMesh_2m7xh"]
+material = SubResource("StandardMaterial3D_7h61r")
 size = Vector2(100, 100)
 orientation = 1
 
@@ -25,7 +50,7 @@ physics_material_override = SubResource("PhysicsMaterial_2m7xh")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D" unique_id=1249102025]
 shape = SubResource("WorldBoundaryShape3D_2m7xh")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1152451753]
+[node name="Floor" type="MeshInstance3D" parent="." unique_id=1152451753]
 mesh = SubResource("QuadMesh_2m7xh")
 
 [node name="MeshInstance3D2" type="MeshInstance3D" parent="." unique_id=788534551]
