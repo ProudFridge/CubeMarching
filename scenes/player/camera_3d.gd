@@ -25,6 +25,8 @@ func _input(event: InputEvent) -> void:
 		rotation_x -= input_event_mouse_motion.screen_relative.x * mouse_sensitivity
 		rotation_y -= input_event_mouse_motion.screen_relative.y * mouse_sensitivity
 		
+		rotation_y = clamp(rotation_y, -deg_to_rad(70), deg_to_rad(70))
+		
 		# Reset rotation
 		transform.basis = Basis()
 		
