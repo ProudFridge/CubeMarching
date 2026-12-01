@@ -1,0 +1,40 @@
+[gd_scene format=3 uid="uid://bu4rr7cnakojk"]
+
+[ext_resource type="PackedScene" uid="uid://dyvgxajnfdcrd" path="res://scenes/player/player.tscn" id="1_sul5r"]
+
+[sub_resource type="Environment" id="Environment_2m7xh"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_2m7xh"]
+
+[sub_resource type="WorldBoundaryShape3D" id="WorldBoundaryShape3D_2m7xh"]
+
+[sub_resource type="QuadMesh" id="QuadMesh_2m7xh"]
+size = Vector2(100, 100)
+orientation = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_sul5r"]
+
+[node name="Game" type="Node3D" unique_id=2101025415]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=613928137]
+environment = SubResource("Environment_2m7xh")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="." unique_id=1361906616]
+physics_material_override = SubResource("PhysicsMaterial_2m7xh")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D" unique_id=1249102025]
+shape = SubResource("WorldBoundaryShape3D_2m7xh")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1152451753]
+mesh = SubResource("QuadMesh_2m7xh")
+
+[node name="MeshInstance3D2" type="MeshInstance3D" parent="." unique_id=788534551]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.242656, 0, 0)
+mesh = SubResource("CylinderMesh_sul5r")
+
+[node name="Player" parent="." unique_id=862626933 instance=ExtResource("1_sul5r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.31265, 0)
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1924834201]
+transform = Transform3D(-0.25, -0.86602545, 0.43301266, -0.43301278, 0.49999997, 0.75, -0.8660254, 0, -0.50000006, -10.158907, 6.0766544, 0)
+shadow_enabled = true
