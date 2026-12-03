@@ -2,6 +2,7 @@
 
 [ext_resource type="PackedScene" uid="uid://dyvgxajnfdcrd" path="res://scenes/player/player.tscn" id="1_sul5r"]
 [ext_resource type="PackedScene" uid="uid://pjthywco8jwj" path="res://scenes/marching_cubes/marching_cubes.tscn" id="2_7h61r"]
+[ext_resource type="Material" uid="uid://4hla76h7dyli" path="res://scenes/marching_cubes/standard_material.tres" id="3_0sr1o"]
 
 [sub_resource type="Environment" id="Environment_2m7xh"]
 
@@ -62,7 +63,10 @@ mesh = SubResource("CylinderMesh_sul5r")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.31265, 0)
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1924834201]
-transform = Transform3D(-0.25, -0.86602545, 0.43301266, -0.43301278, 0.49999997, 0.75, -0.8660254, 0, -0.50000006, -10.158907, 6.0766544, 0)
+transform = Transform3D(-0.85914993, -0.259504, -0.44104305, -0.23654515, -0.56287044, 0.79197407, -0.4537706, 0.7847513, 0.42220572, -10.158907, 6.0766544, 6.618)
 shadow_enabled = true
 
 [node name="MarchingCubes" parent="." unique_id=1687235407 instance=ExtResource("2_7h61r")]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=699964409]
+material_override = ExtResource("3_0sr1o")

@@ -2,7 +2,7 @@ extends CharacterBody3D
 class_name Player
 
 const SPEED: float = 5.0
-const JUMP_VELOCITY: float = 4.5
+const JUMP_VELOCITY: float = 40.5
 
 @onready var camera_3d: Camera3D = $Camera3D
 
