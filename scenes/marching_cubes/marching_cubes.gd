@@ -17,7 +17,18 @@ var corners: Array[Vector3] = [
 ]
 
 var mesh_indices: Array[Vector3i] = [
-	
+	Vector3i(2,1,0),
+	Vector3i(1,2,3),
+	Vector3i(1,3,7),
+	Vector3i(7,5,1),
+	Vector3i(5,7,6),
+	Vector3i(5,6,4),
+	Vector3i(4,6,2),
+	Vector3i(4,2,0),
+	Vector3i(3,2,6),
+	Vector3i(6,7,3),
+	Vector3i(0,1,4),
+	Vector3i(4,1,5)
 ]
 
 # Called when the node enters the scene tree for the first time.
@@ -36,159 +47,15 @@ func _ready() -> void:
 
 	add_child(mesh_instance_3d)
 	
-
 func _generate_cube(surface_tool: SurfaceTool, position: Vector3) -> void:
-		surface_tool.set_normal(Vector3(0, 0, 1))
-		surface_tool.set_uv(Vector2(1, 1))
-		surface_tool.add_vertex(corners[2] + position)
+	for i: int in 12:
+		var mesh_idx: Vector3i = mesh_indices[i]
+		for m: int in 3:
+			surface_tool.set_normal(Vector3(0, 0, 1))
+			# TODO: fix setting uvs
+			surface_tool.set_uv(Vector2(1, 1))
+			surface_tool.add_vertex(corners[mesh_idx[m]] + position)
 
-		surface_tool.set_normal(Vector3(0, 0, 1))
-		surface_tool.set_uv(Vector2(0, 1))
-		surface_tool.add_vertex(corners[1] + position)
-	
-		surface_tool.set_normal(Vector3(0, 0, 1))
-		surface_tool.set_uv(Vector2(0, 0))
-		surface_tool.add_vertex(corners[0] + position)
-		
-		#Second triangle
-		surface_tool.set_normal(Vector3(0, 0, 1))
-		surface_tool.set_uv(Vector2(1, 1))
-		surface_tool.add_vertex(corners[1] + position)
-	
-		surface_tool.set_normal(Vector3(0, 0, 1))
-		surface_tool.set_uv(Vector2(0, 0))
-		surface_tool.add_vertex(corners[2] + position)
-		
-		surface_tool.set_normal(Vector3(0, 0, 1))
-		surface_tool.set_uv(Vector2(0, 1))
-		surface_tool.add_vertex(corners[3] + position)
-		
-		#Third triangle
-		surface_tool.set_normal(Vector3(0, 0, 1))
-		surface_tool.set_uv(Vector2(1, 1))
-		surface_tool.add_vertex(corners[1] + position)
-	
-		surface_tool.set_normal(Vector3(0, 0, 1))
-		surface_tool.set_uv(Vector2(0, 0))
-		surface_tool.add_vertex(corners[3] + position)
-		
-		surface_tool.set_normal(Vector3(0, 0, 1))
-		surface_tool.set_uv(Vector2(0, 1))
-		surface_tool.add_vertex(corners[7] + position)
-	
-		#Fourth triangle
-		surface_tool.set_normal(Vector3(0, 0, 1))
-		surface_tool.set_uv(Vector2(1, 1))
-		surface_tool.add_vertex(corners[7] + position)
-	
-		surface_tool.set_normal(Vector3(0, 0, 1))
-		surface_tool.set_uv(Vector2(0, 0))
-		surface_tool.add_vertex(corners[5] + position)
-		
-		surface_tool.set_normal(Vector3(0, 0, 1))
-		surface_tool.set_uv(Vector2(0, 1))
-		surface_tool.add_vertex(corners[1] + position)
-	
-		#Third face
-		surface_tool.set_normal(Vector3(0, 0, 1))
-		surface_tool.set_uv(Vector2(1, 1))
-		surface_tool.add_vertex(corners[5] + position)
-	
-		surface_tool.set_normal(Vector3(0, 0, 1))
-		surface_tool.set_uv(Vector2(0, 0))
-		surface_tool.add_vertex(corners[7] + position)
-		
-		surface_tool.set_normal(Vector3(0, 0, 1))
-		surface_tool.set_uv(Vector2(0, 1))
-		surface_tool.add_vertex(corners[6] + position)
-	
-		surface_tool.set_normal(Vector3(0, 0, 1))
-		surface_tool.set_uv(Vector2(1, 1))
-		surface_tool.add_vertex(corners[5] + position)
-	
-		surface_tool.set_normal(Vector3(0, 0, 1))
-		surface_tool.set_uv(Vector2(0, 0))
-		surface_tool.add_vertex(corners[6] + position)
-		
-		surface_tool.set_normal(Vector3(0, 0, 1))
-		surface_tool.set_uv(Vector2(0, 1))
-		surface_tool.add_vertex(corners[4] + position)
-	
-		#Fourth face
-		surface_tool.set_normal(Vector3(0, 0, 1))
-		surface_tool.set_uv(Vector2(1, 1))
-		surface_tool.add_vertex(corners[4] + position)
-	
-		surface_tool.set_normal(Vector3(0, 0, 1))
-		surface_tool.set_uv(Vector2(0, 0))
-		surface_tool.add_vertex(corners[6] + position)
-		
-		surface_tool.set_normal(Vector3(0, 0, 1))
-		surface_tool.set_uv(Vector2(0, 1))
-		surface_tool.add_vertex(corners[2] + position)
-	
-		surface_tool.set_normal(Vector3(0, 0, 1))
-		surface_tool.set_uv(Vector2(1, 1))
-		surface_tool.add_vertex(corners[4] + position)
-	
-		surface_tool.set_normal(Vector3(0, 0, 1))
-		surface_tool.set_uv(Vector2(0, 0))
-		surface_tool.add_vertex(corners[2] + position)
-		
-		surface_tool.set_normal(Vector3(0, 0, 1))
-		surface_tool.set_uv(Vector2(0, 1))
-		surface_tool.add_vertex(corners[0] + position)
-	
-		#Top face
-		surface_tool.set_normal(Vector3(0, 0, 1))
-		surface_tool.set_uv(Vector2(1, 1))
-		surface_tool.add_vertex(corners[3] + position)
-	
-		surface_tool.set_normal(Vector3(0, 0, 1))
-		surface_tool.set_uv(Vector2(0, 0))
-		surface_tool.add_vertex(corners[2] + position)
-		
-		surface_tool.set_normal(Vector3(0, 0, 1))
-		surface_tool.set_uv(Vector2(0, 1))
-		surface_tool.add_vertex(corners[6] + position)
-	
-		surface_tool.set_normal(Vector3(0, 0, 1))
-		surface_tool.set_uv(Vector2(1, 1))
-		surface_tool.add_vertex(corners[6] + position)
-	
-		surface_tool.set_normal(Vector3(0, 0, 1))
-		surface_tool.set_uv(Vector2(0, 0))
-		surface_tool.add_vertex(corners[7] + position)
-		
-		surface_tool.set_normal(Vector3(0, 0, 1))
-		surface_tool.set_uv(Vector2(0, 1))
-		surface_tool.add_vertex(corners[3] + position)
-	
-		#Bottom face
-		surface_tool.set_normal(Vector3(0, 0, 1))
-		surface_tool.set_uv(Vector2(1, 1))
-		surface_tool.add_vertex(corners[0] + position)
-	
-		surface_tool.set_normal(Vector3(0, 0, 1))
-		surface_tool.set_uv(Vector2(0, 0))
-		surface_tool.add_vertex(corners[1] + position)
-		
-		surface_tool.set_normal(Vector3(0, 0, 1))
-		surface_tool.set_uv(Vector2(0, 1))
-		surface_tool.add_vertex(corners[4] + position)
-	
-		surface_tool.set_normal(Vector3(0, 0, 1))
-		surface_tool.set_uv(Vector2(1, 1))
-		surface_tool.add_vertex(corners[4] + position)
-	
-		surface_tool.set_normal(Vector3(0, 0, 1))
-		surface_tool.set_uv(Vector2(0, 1))
-		surface_tool.add_vertex(corners[1] + position)
-	
-		surface_tool.set_normal(Vector3(0, 0, 1))
-		surface_tool.set_uv(Vector2(0, 0))
-		surface_tool.add_vertex(corners[5] + position)
-		
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
