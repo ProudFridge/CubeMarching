@@ -7,6 +7,10 @@ func _ready() -> void:
 	# Capture the cursor
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
+var normal_fov: float = fov
+var zoom_fov: float = 15
+var zoom_tween: Tween
+var zoom_duration: float = 0.1
 
 # Copied from https://docs.godotengine.org/en/stable/tutorials/3d/using_transforms.html
 var rotation_x: float = 0
@@ -35,7 +39,15 @@ func _input(event: InputEvent) -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 	if event.is_action_pressed("zoom"):
-		fov = 15
+		if zoom_tween: zoom_tween.kill()
+		zoom_tween = get_tree().create_tween()
+		zoom_tween.tween_property(self, "fov", zoom_fov, zoom_duration)
+		zoom_tween.set_ease(Tween.EASE_OUT)
+		zoom_tween.set_trans(Tween.TRANS_EXPO)
 		
 	if event.is_action_released("zoom"):
-		fov = 75
+		if zoom_tween: zoom_tween.kill()
+		zoom_tween = get_tree().create_tween()
+		zoom_tween.tween_property(self, "fov", normal_fov, zoom_duration)
+		zoom_tween.set_ease(Tween.EASE_OUT)
+		zoom_tween.set_trans(Tween.TRANS_EXPO)
