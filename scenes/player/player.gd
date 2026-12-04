@@ -22,7 +22,7 @@ func _physics_process(delta: float) -> void:
 		
 	# Handle jump and creative mode.
 	if !is_creative:
-		if Input.is_action_just_pressed("jump") and is_on_floor():
+		if Input.is_action_just_pressed("jump") and (is_on_floor() or is_on_wall()) :
 			velocity.y = JUMP_VELOCITY
 	else:		
 		if Input.is_action_pressed("jump") and Input.is_action_pressed("shift"):
