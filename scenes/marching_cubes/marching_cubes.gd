@@ -373,6 +373,7 @@ func _ready() -> void:
 				#print(LOOKUP_TABLE[_get_binary_code(grid, Vector3i(i,j,k))])
 				var mesh_indices: Array = LOOKUP_TABLE[_get_binary_code(grid, Vector3i(i,j,k))]
 				for c: int in range(mesh_indices.size() - 1, -1, -1):
+				#for c: int in range(mesh_indices.size()):
 					s1.set_normal(Vector3(0, 0, 1))
 					s1.set_uv(Vector2(1, 1))
 					s1.add_vertex(EDGES[c] + Vector3(i,j,k))
@@ -386,7 +387,7 @@ func _ready() -> void:
 	add_child(mesh_instance_3d11)
 	
 	
-	# Generate meshes
+	# Generate cube meshes
 	var st: SurfaceTool = SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	
@@ -422,11 +423,15 @@ func _instantiate_all_combinations() -> void:
 ## Returns the binary representation of a voxel configuration at [param voxel_position] in the [param grid]
 func _get_binary_code(grid: Array, voxel_position: Vector3i) -> int:
 	var corner_values: Array[int] = []
+	
 	for i: int in 8:
-		var iso_value: float = grid[voxel_position.x + CORNERS[i].x][voxel_position.y + CORNERS[i].x][voxel_position.z + CORNERS[i].x]
+		var corner_position: Vector3i = voxel_position + Vector3i(CORNERS[i])
+		#var iso_value: float = grid[voxel_position.x + CORNERS[i].x][voxel_position.y + CORNERS[i].y][voxel_position.z + CORNERS[i].z]
+		var iso_value: float = grid[corner_position.x][corner_position.y][corner_position.z]
 		if iso_value > 0.5:
 			corner_values.append(1)
-		#corner_values.append(grid[voxel_position.x + CORNERS[i].x][voxel_position.y + CORNERS[i].x][voxel_position.z + CORNERS[i].x])
+		else:
+			corner_values.append(0)
 	
 	var value: int = 0
 	for i: int in corner_values.size():
