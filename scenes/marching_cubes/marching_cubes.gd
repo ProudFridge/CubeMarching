@@ -326,12 +326,14 @@ var noise: FastNoiseLite = FastNoiseLite.new()
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	add_child(mesh_instance)
+	mesh_instance.material_override = STANDARD_MATERIAL 
+	
 	
 	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
 	noise.frequency = 0.01
 	noise.seed = randi()
 	
-	_populate_grid()
+	grid = _populate_grid()
 	# Marching cubes
 	_marche_cubes(grid)
 	
@@ -382,17 +384,17 @@ func _marche_cubes(grid: Array) -> void:
 	
 	# Add mesh instance to the world
 	mesh_instance.mesh = st.commit()
-	mesh_instance.material_override = STANDARD_MATERIAL 
 	
-	var static_body: StaticBody3D = StaticBody3D.new()
+	static_body = StaticBody3D.new()
 	var collision_shape: CollisionShape3D = CollisionShape3D.new()
 	collision_shape.shape = mesh_instance.mesh.create_trimesh_shape()
 	add_child(static_body)
 	static_body.add_child(collision_shape)
 	
 
-func _populate_grid() -> void:
-	# Generate the grid
+func _populate_grid() -> Array:
+	# Generate the grid for the first time
+	var array: Array = []
 	for x: int in grid_size.x:
 		var x_array: Array = []
 		for y: int in grid_size.y:
@@ -402,10 +404,9 @@ func _populate_grid() -> void:
 					y_array.append(1)
 				else:
 					y_array.append(0)
-				#y_array.append(randi_range(0, 1))
-				#y_array.append(1)
 			x_array.append(y_array)
-		grid.append(x_array)
+		array.append(x_array)
+	return array
 
 
 func _instantiate_all_combinations() -> void:
@@ -448,10 +449,12 @@ func _clear_static_body() -> void:
 	var children: Array[Node] = static_body.get_children()
 	for child: Node in children:
 		child.queue_free()
+	static_body.queue_free()
 
 
 func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("reload_mesh"):
 		_clear_static_body()
-		_populate_grid()
+		noise.seed = randi()
+		grid = _populate_grid()
 		_marche_cubes(grid)
