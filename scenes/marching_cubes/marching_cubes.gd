@@ -13,6 +13,23 @@ const CORNERS: PackedVector3Array = [
 	Vector3i(0,1,1),
 ]
 
+## Coordinates for the edge of each voxel
+## TODO: Replace with something compatible with linear interpolation
+const EDGES: Array[Vector3] = [
+	Vector3(0.5,0,0),
+	Vector3(1,0,0.5),
+	Vector3(0.5,0,1),
+	Vector3(0,0,0.5),
+	Vector3(0.5,1,0),
+	Vector3(1,1,0.5),
+	Vector3(0.5,1,1),
+	Vector3(0,1,0.5),
+	Vector3(0,0.5,0),
+	Vector3(1,0.5,0),
+	Vector3(1,0.5,1),
+	Vector3(0,0.5,1),
+]
+
 #region
 #	vertex number:
 #		 4--------------5
@@ -294,30 +311,19 @@ const LOOKUP_TABLE: Array = [
 [1, 3, 8, 9, 1, 8],
 [0, 9, 1],
 [0, 3, 8],
-[-1]];
+[]];
 #endregion
 
-const EDGES: Array = [
-	[0,1],
-	[1,5],
-	[5,4],
-	[4,0],
-	[0,2],
-	[1,3],
-	[5,7],
-	[4,6],
-	[6,2],
-	[2,3],
-	[3,7],
-	[7,6]
-]
-
 var spacing: float = 5
-
+@export var fast_noise: FastNoiseLite
 var grid: Array = []
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
+	_instantiate_all_combinations()
+	var noise: FastNoiseLite = FastNoiseLite.new()
+	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	
 	#_generate_lookup_table()
 	#
 	# Generate the grid
@@ -326,7 +332,12 @@ func _ready() -> void:
 		for y: int in 10:
 			var y_array: Array[float] = []
 			for z: int in 10:
-				y_array.append(randi_range(0, 1))
+				if abs(noise.get_noise_3d(x,y,z)) > 0.1:
+					print("Bigger")
+					y_array.append(1)
+				else:
+					y_array.append(0)
+				#y_array.append(randi_range(0, 1))
 				#y_array.append(1)
 			x_array.append(y_array)
 		grid.append(x_array)
@@ -360,18 +371,11 @@ func _ready() -> void:
 			for k: int in grid[i][j].size() - 1:
 				print("Code: %3d" % _get_binary_code(grid, Vector3i(i,j,k)))
 				#print(LOOKUP_TABLE[_get_binary_code(grid, Vector3i(i,j,k))])
-				_get_binary_code(grid, Vector3i(i,j,k))
-				s1.set_normal(Vector3(0, 0, 1))
-				s1.set_uv(Vector2(1, 1))
-				s1.add_vertex(Vector3(0.5, 0, 0) + Vector3(i,j,k))
-				
-				s1.set_normal(Vector3(0, 0, 1))
-				s1.set_uv(Vector2(1, 1))
-				s1.add_vertex(Vector3(0, 0, 0.5) + Vector3(i,j,k))
-				
-				s1.set_normal(Vector3(0, 0, 1))
-				s1.set_uv(Vector2(1, 1))
-				s1.add_vertex(Vector3(0, 0.5, 0) + Vector3(i,j,k))
+				var mesh_indices: Array = LOOKUP_TABLE[_get_binary_code(grid, Vector3i(i,j,k))]
+				for c: int in range(mesh_indices.size() - 1, -1, -1):
+					s1.set_normal(Vector3(0, 0, 1))
+					s1.set_uv(Vector2(1, 1))
+					s1.add_vertex(EDGES[c] + Vector3(i,j,k))
 	
 	
 	# Add mesh instance to the world
@@ -398,11 +402,31 @@ func _ready() -> void:
 	
 	#add_child(mesh_instance_3d)
 
+func _instantiate_all_combinations() -> void:
+	var st: SurfaceTool = SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	
+	for i: int in LOOKUP_TABLE.size():
+		var array: Array = LOOKUP_TABLE[i]
+		for j: int in range(array.size() - 1, -1, -1):
+			var edge: int = array[j]
+			st.set_normal(Vector3(0, 0, 1))
+			st.set_uv(Vector2(1, 1))
+			st.add_vertex(EDGES[edge] + Vector3(i,0,0))
+	
+	var mesh_instance: MeshInstance3D = MeshInstance3D.new()
+	mesh_instance.mesh = st.commit()
+	add_child(mesh_instance)
+	
+
 ## Returns the binary representation of a voxel configuration at [param voxel_position] in the [param grid]
 func _get_binary_code(grid: Array, voxel_position: Vector3i) -> int:
 	var corner_values: Array[int] = []
 	for i: int in 8:
-		corner_values.append(grid[voxel_position.x + CORNERS[i].x][voxel_position.y + CORNERS[i].x][voxel_position.z + CORNERS[i].x])
+		var iso_value: float = grid[voxel_position.x + CORNERS[i].x][voxel_position.y + CORNERS[i].x][voxel_position.z + CORNERS[i].x]
+		if iso_value > 0.5:
+			corner_values.append(1)
+		#corner_values.append(grid[voxel_position.x + CORNERS[i].x][voxel_position.y + CORNERS[i].x][voxel_position.z + CORNERS[i].x])
 	
 	var value: int = 0
 	for i: int in corner_values.size():
