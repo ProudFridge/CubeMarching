@@ -2,7 +2,7 @@ extends Node3D
 
 const STANDARD_MATERIAL: Resource = preload("uid://4hla76h7dyli")
 
-var grid_size: Vector3i = Vector3i(50, 50, 50)
+var grid_size: Vector3i = Vector3i(50, 100, 50)
 
 const CORNERS: PackedVector3Array = [
 	Vector3i(0,0,0),
@@ -321,7 +321,7 @@ var grid: Array = []
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	_instantiate_all_combinations()
+	#_instantiate_all_combinations()
 	var noise: FastNoiseLite = FastNoiseLite.new()
 	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
 	noise.frequency = 0.01
@@ -342,53 +342,26 @@ func _ready() -> void:
 				#y_array.append(1)
 			x_array.append(y_array)
 		grid.append(x_array)
-		
-	var s: SurfaceTool = SurfaceTool.new()
-	s.begin(Mesh.PRIMITIVE_POINTS)
-	for i: int in grid.size():
-		for j: int in grid[i].size():
-			for k: int in grid[i][j].size():
-				if grid[i][j][k] > 0.8:
-					s.set_normal(Vector3(0, 0, 1))
-					s.set_uv(Vector2(1, 1))
-					s.add_vertex(Vector3(i, j, k))
-	
-	# Add mesh instance to the world
-	var mesh_instance_3d1: MeshInstance3D = MeshInstance3D.new()
-	mesh_instance_3d1.mesh = s.commit()
-	mesh_instance_3d1.material_override = STANDARD_MATERIAL 
-
-	add_child(mesh_instance_3d1)
-	
+		#
+	#var s: SurfaceTool = SurfaceTool.new()
+	#s.begin(Mesh.PRIMITIVE_POINTS)
+	#for i: int in grid.size():
+		#for j: int in grid[i].size():
+			#for k: int in grid[i][j].size():
+				#if grid[i][j][k] > 0.8:
+					#s.set_normal(Vector3(0, 0, 1))
+					#s.set_uv(Vector2(1, 1))
+					#s.add_vertex(Vector3(i, j, k))
+	#
+	## Add mesh instance to the world
+	#var mesh_instance_3d1: MeshInstance3D = MeshInstance3D.new()
+	#mesh_instance_3d1.mesh = s.commit()
+	#mesh_instance_3d1.material_override = STANDARD_MATERIAL 
+#
+	#add_child(mesh_instance_3d1)
 	
 	# Marching cubes
-	var s1: SurfaceTool = SurfaceTool.new()
-	s1.begin(Mesh.PRIMITIVE_TRIANGLES)
-	
-	var threshold: float = 0.5
-	
-	var vertices: PackedVector3Array = []
-	for i: int in grid.size() - 1:
-		for j: int in grid[i].size() - 1:
-			for k: int in grid[i][j].size() - 1:
-				#print("Code: %3d" % _get_binary_code(grid, Vector3i(i,j,k)))
-				#print(LOOKUP_TABLE[_get_binary_code(grid, Vector3i(i,j,k))])
-				var mesh_indices: Array = LOOKUP_TABLE[_get_binary_code(grid, Vector3i(i,j,k))]
-				for c: int in range(mesh_indices.size() - 1, -1, -1):
-				#for c: int in range(mesh_indices.size()):
-					var mesh_index: int = mesh_indices[c]
-					s1.set_normal(Vector3(0, 0, 1))
-					s1.set_uv(Vector2(1, 1))
-					s1.add_vertex(Vector3(EDGES[mesh_index]) + Vector3(i,j,k))
-	
-	
-	# Add mesh instance to the world
-	var mesh_instance_3d11: MeshInstance3D = MeshInstance3D.new()
-	mesh_instance_3d11.mesh = s1.commit()
-	mesh_instance_3d11.material_override = STANDARD_MATERIAL 
-
-	add_child(mesh_instance_3d11)
-	
+	_marche_cubes(grid)
 	
 	# Generate cube meshes
 	var st: SurfaceTool = SurfaceTool.new()
@@ -405,6 +378,49 @@ func _ready() -> void:
 	mesh_instance_3d.material_override = STANDARD_MATERIAL
 	
 	#add_child(mesh_instance_3d)
+
+## Uses the marching cube algorithm to traverse the given [param grid] and instantiates the resulting mesh
+func _marche_cubes(grid: Array) -> void:
+	# Marching cubes
+	var st: SurfaceTool = SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	
+	var threshold: float = 0.5
+	
+	var vertices: PackedVector3Array = []
+	for i: int in grid.size() - 1:
+		for j: int in grid[i].size() - 1:
+			for k: int in grid[i][j].size() - 1:
+				var mesh_indices: Array = LOOKUP_TABLE[_get_binary_code(grid, Vector3i(i,j,k))]
+				for c: int in range(mesh_indices.size() - 1, -1, -3):
+					var mesh_index1: int = mesh_indices[c]
+					var mesh_index2: int = mesh_indices[c - 1]
+					var mesh_index3: int = mesh_indices[c - 2]
+					
+					# Calculate the normal for the this mesh
+					var normal: Vector3 = Vector3(EDGES[mesh_index1] - EDGES[mesh_index2]).cross(Vector3(EDGES[mesh_index3] - EDGES[mesh_index2])).normalized()
+					
+					st.set_normal(normal)
+					st.set_uv(Vector2(1, 1))
+					st.add_vertex(Vector3(EDGES[mesh_index1]) + Vector3(i,j,k))
+					
+					st.set_normal(normal)
+					st.set_uv(Vector2(1, 1))
+					st.add_vertex(Vector3(EDGES[mesh_index2]) + Vector3(i,j,k))
+					
+					st.set_normal(normal)
+					st.set_uv(Vector2(1, 1))
+					st.add_vertex(Vector3(EDGES[mesh_index3]) + Vector3(i,j,k))
+	
+	
+	# Add mesh instance to the world
+	var mesh_instance_3d: MeshInstance3D = MeshInstance3D.new()
+	#st.generate_normals()
+	mesh_instance_3d.mesh = st.commit()
+	mesh_instance_3d.material_override = STANDARD_MATERIAL 
+
+	add_child(mesh_instance_3d)
+
 
 func _instantiate_all_combinations() -> void:
 	var st: SurfaceTool = SurfaceTool.new()
