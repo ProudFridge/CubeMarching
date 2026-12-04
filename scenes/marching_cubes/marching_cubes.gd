@@ -425,7 +425,7 @@ func _instantiate_all_combinations() -> void:
 	add_child(mesh_instance)
 	
 
-## Returns the binary representation of a voxel configuration at [param voxel_position] in the [param grid]
+## Returns the 8 bit representation of a voxel configuration at [param voxel_position] in the [param grid] as an int
 func _get_binary_code(grid: Array, voxel_position: Vector3i) -> int:
 	var corner_values: Array[int] = []
 	
