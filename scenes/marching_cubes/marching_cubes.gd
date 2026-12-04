@@ -318,59 +318,26 @@ const LOOKUP_TABLE: Array = [
 
 var spacing: float = 5
 var grid: Array = []
+# TODO: Use this method of storing the mesh instance inside a varaible to generate chunks later on
+var mesh_instance: MeshInstance3D = MeshInstance3D.new()
+var static_body: StaticBody3D = StaticBody3D.new()
+var noise: FastNoiseLite = FastNoiseLite.new()
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	#_instantiate_all_combinations()
-	var noise: FastNoiseLite = FastNoiseLite.new()
+	add_child(mesh_instance)
+	
 	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
 	noise.frequency = 0.01
+	noise.seed = randi()
 	
-	#_generate_lookup_table()
-	#
-	# Generate the grid
-	for x: int in grid_size.x:
-		var x_array: Array = []
-		for y: int in grid_size.y:
-			var y_array: Array[float] = []
-			for z: int in grid_size.z:
-				if abs(noise.get_noise_3d(x,y,z)) > 0.1:
-					y_array.append(1)
-				else:
-					y_array.append(0)
-				#y_array.append(randi_range(0, 1))
-				#y_array.append(1)
-			x_array.append(y_array)
-		grid.append(x_array)
-		#
-	#var s: SurfaceTool = SurfaceTool.new()
-	#s.begin(Mesh.PRIMITIVE_POINTS)
-	#for i: int in grid.size():
-		#for j: int in grid[i].size():
-			#for k: int in grid[i][j].size():
-				#if grid[i][j][k] > 0.8:
-					#s.set_normal(Vector3(0, 0, 1))
-					#s.set_uv(Vector2(1, 1))
-					#s.add_vertex(Vector3(i, j, k))
-	#
-	## Add mesh instance to the world
-	#var mesh_instance_3d1: MeshInstance3D = MeshInstance3D.new()
-	#mesh_instance_3d1.mesh = s.commit()
-	#mesh_instance_3d1.material_override = STANDARD_MATERIAL 
-#
-	#add_child(mesh_instance_3d1)
-	
+	_populate_grid()
 	# Marching cubes
 	_marche_cubes(grid)
 	
 	# Generate cube meshes
 	var st: SurfaceTool = SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	
-	for i: int in 10:
-		for j: int in 10:
-			for k: int in 10:
-				CubeMesh.generate_cube(st, Vector3(i * spacing, k * spacing, -j * spacing))
 	
 	# Add mesh instance to the world
 	var mesh_instance_3d: MeshInstance3D = MeshInstance3D.new()
@@ -383,6 +350,7 @@ func _ready() -> void:
 func _marche_cubes(grid: Array) -> void:
 	# Marching cubes
 	var st: SurfaceTool = SurfaceTool.new()
+	st.clear()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	
 	var threshold: float = 0.5
@@ -412,14 +380,32 @@ func _marche_cubes(grid: Array) -> void:
 					st.set_uv(Vector2(1, 1))
 					st.add_vertex(Vector3(EDGES[mesh_index3]) + Vector3(i,j,k))
 	
-	
 	# Add mesh instance to the world
-	var mesh_instance_3d: MeshInstance3D = MeshInstance3D.new()
-	#st.generate_normals()
-	mesh_instance_3d.mesh = st.commit()
-	mesh_instance_3d.material_override = STANDARD_MATERIAL 
+	mesh_instance.mesh = st.commit()
+	mesh_instance.material_override = STANDARD_MATERIAL 
+	
+	var static_body: StaticBody3D = StaticBody3D.new()
+	var collision_shape: CollisionShape3D = CollisionShape3D.new()
+	collision_shape.shape = mesh_instance.mesh.create_trimesh_shape()
+	add_child(static_body)
+	static_body.add_child(collision_shape)
+	
 
-	add_child(mesh_instance_3d)
+func _populate_grid() -> void:
+	# Generate the grid
+	for x: int in grid_size.x:
+		var x_array: Array = []
+		for y: int in grid_size.y:
+			var y_array: Array[float] = []
+			for z: int in grid_size.z:
+				if abs(noise.get_noise_3d(x,y,z)) > 0.1:
+					y_array.append(1)
+				else:
+					y_array.append(0)
+				#y_array.append(randi_range(0, 1))
+				#y_array.append(1)
+			x_array.append(y_array)
+		grid.append(x_array)
 
 
 func _instantiate_all_combinations() -> void:
@@ -456,3 +442,16 @@ func _get_binary_code(grid: Array, voxel_position: Vector3i) -> int:
 	for i: int in corner_values.size():
 		value += corner_values[i] * pow(2, i)
 	return value
+
+
+func _clear_static_body() -> void:
+	var children: Array[Node] = static_body.get_children()
+	for child: Node in children:
+		child.queue_free()
+
+
+func _input(event: InputEvent) -> void:
+	if event.is_action_pressed("reload_mesh"):
+		_clear_static_body()
+		_populate_grid()
+		_marche_cubes(grid)
