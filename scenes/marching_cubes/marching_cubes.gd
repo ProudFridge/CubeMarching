@@ -4,13 +4,13 @@ const STANDARD_MATERIAL: Resource = preload("uid://4hla76h7dyli")
 
 const CORNERS: PackedVector3Array = [
 	Vector3i(0,0,0),
-	Vector3i(0,0,1),
-	Vector3i(0,1,0),
-	Vector3i(0,1,1),
 	Vector3i(1,0,0),
 	Vector3i(1,0,1),
+	Vector3i(0,0,1),
+	Vector3i(0,1,0),
 	Vector3i(1,1,0),
 	Vector3i(1,1,1),
+	Vector3i(0,1,1),
 ]
 
 #region
@@ -20,7 +20,7 @@ const CORNERS: PackedVector3Array = [
 #	   / |            / |
 #	  7--|-----------6  |
 #	  |  |           |  |
-#	  |  0-----------|-
+#	  |  0-----------|- 1
 #	  | /            | /
 #	  |/             |/ 
 #	  3--------------2
@@ -359,7 +359,8 @@ func _ready() -> void:
 		for j: int in grid[i].size() - 1:
 			for k: int in grid[i][j].size() - 1:
 				print("Code: %3d" % _get_binary_code(grid, Vector3i(i,j,k)))
-				print(LOOKUP_TABLE[_get_binary_code(grid, Vector3i(i,j,k))])
+				#print(LOOKUP_TABLE[_get_binary_code(grid, Vector3i(i,j,k))])
+				_get_binary_code(grid, Vector3i(i,j,k))
 				s1.set_normal(Vector3(0, 0, 1))
 				s1.set_uv(Vector2(1, 1))
 				s1.add_vertex(Vector3(0.5, 0, 0) + Vector3(i,j,k))
@@ -399,19 +400,11 @@ func _ready() -> void:
 
 ## Returns the binary representation of a voxel configuration at [param voxel_position] in the [param grid]
 func _get_binary_code(grid: Array, voxel_position: Vector3i) -> int:
-	# TODO: Remove the i,j,k variable and simply use the vector for the grid index
-	var i: int = voxel_position.x
-	var j: int = voxel_position.y
-	var k: int = voxel_position.z
+	var corner_values: Array[int] = []
+	for i: int in 8:
+		corner_values.append(grid[voxel_position.x + CORNERS[i].x][voxel_position.y + CORNERS[i].x][voxel_position.z + CORNERS[i].x])
 	
-	var c1: int = grid[i][j][k]
-	var c2: int = grid[i][j][k + 1]
-	var c3: int = grid[i][j + 1][k]
-	var c4: int = grid[i][j + 1][k + 1]
-	var c5: int = grid[i + 1][j][k]
-	var c6: int = grid[i + 1][j][k + 1]
-	var c7: int = grid[i + 1][j + 1][k]
-	var c8: int = grid[i + 1][j + 1][k + 1]
-
-	# Convert the vertices of each voxel into a binary code that can be used to find the proper mesh in the lookup table
-	return c8 * 128 + c7 * 64 + c6 * 32 + c5 * 16 + c4 * 8 + c3 * 4 + c2 * 2 + c1
+	var value: int = 0
+	for i: int in corner_values.size():
+		value += corner_values[i] * pow(2, i)
+	return value
