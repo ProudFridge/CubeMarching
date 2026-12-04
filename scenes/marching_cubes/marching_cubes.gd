@@ -2,6 +2,8 @@ extends Node3D
 
 const STANDARD_MATERIAL: Resource = preload("uid://4hla76h7dyli")
 
+var grid_size: Vector3i = Vector3i(50, 50, 50)
+
 const CORNERS: PackedVector3Array = [
 	Vector3i(0,0,0),
 	Vector3i(1,0,0),
@@ -327,11 +329,11 @@ func _ready() -> void:
 	#_generate_lookup_table()
 	#
 	# Generate the grid
-	for x: int in 20:
+	for x: int in grid_size.x:
 		var x_array: Array = []
-		for y: int in 20:
+		for y: int in grid_size.y:
 			var y_array: Array[float] = []
-			for z: int in 20:
+			for z: int in grid_size.z:
 				if abs(noise.get_noise_3d(x,y,z)) > 0.1:
 					y_array.append(1)
 				else:
