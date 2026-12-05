@@ -48,7 +48,6 @@ const EDGES1: Array = [
 	[3,7],
 ]
 
-
 #region
 #	vertex number:
 #		 4--------------5
@@ -335,6 +334,7 @@ const LOOKUP_TABLE: Array = [
 
 var spacing: float = 5
 var grid: Array = []
+var iso_value: float = 0.2
 # TODO: Use this method of storing the mesh instance inside a variable to generate chunks later on
 var mesh_instance: MeshInstance3D = MeshInstance3D.new()
 var static_body: StaticBody3D = StaticBody3D.new()
@@ -370,7 +370,9 @@ func _ready() -> void:
 		for y: int in grid_size.y:
 			for z: int in grid_size.z:
 				var noise_value: float = abs(surface_noise.get_noise_2d(x, z))
-				if y < noise_value * grid_size.y:
+				if noise_value * grid_size.y - y < 1:
+					grid[x][y][z] = noise_value
+				elif y < noise_value * grid_size.y:
 					grid[x][y][z] = 1
 				else:
 					grid[x][y][z] = 0
@@ -390,28 +392,59 @@ func _marche_cubes(voxel_grid: Array) -> void:
 		for j: int in voxel_grid[i].size() - 1:
 			for k: int in voxel_grid[i][j].size() - 1:
 				var mesh_indices: Array = LOOKUP_TABLE[_get_binary_code(voxel_grid, Vector3i(i,j,k))]
+				
 				for c: int in range(mesh_indices.size() - 1, -1, -3):
 					var edge_index1: int = mesh_indices[c]
 					var edge_index2: int = mesh_indices[c - 1]
 					var edge_index3: int = mesh_indices[c - 2]
 					
-					# Calculate the normal for the this mesh
-					var normal: Vector3 = Vector3(EDGES[edge_index1] - EDGES[edge_index2]).cross(Vector3(EDGES[edge_index3] - EDGES[edge_index2])).normalized()
+					var P1: Vector3i = CORNERS[EDGES1[edge_index1][0]]
+					var P2: Vector3i = CORNERS[EDGES1[edge_index1][1]]
+					var V1: float = grid[i + P1.x][j + P1.y][k + P1.z]
+					var V2: float = grid[i + P2.x][j + P2.y][k + P2.z]
+					var intersect: Vector3 = Vector3(P1) + (iso_value - V1) * (Vector3((P2 - P1)) / (V2 - V1))
 					
+					
+					var P12: Vector3i = CORNERS[EDGES1[edge_index2][0]]
+					var P22: Vector3i = CORNERS[EDGES1[edge_index2][1]]
+					var V12: float = grid[i + P12.x][j + P12.y][k + P12.z]
+					var V22: float = grid[i + P22.x][j + P22.y][k + P22.z]
+					var intersect2: Vector3 = Vector3(P12) + (iso_value - V12) * (Vector3((P22 - P12)) / (V22 - V12))
+					
+					
+					var P13: Vector3i = CORNERS[EDGES1[edge_index3][0]]
+					var P23: Vector3i = CORNERS[EDGES1[edge_index3][1]]
+					var V13: float = grid[i + P13.x][j + P13.y][k + P13.z]
+					var V23: float = grid[i + P23.x][j + P23.y][k + P23.z]
+					var intersect3: Vector3 = Vector3(P13) + (iso_value - V13) * (Vector3((P23 - P13)) / (V23 - V13))
+					
+					# Calculate the normal for the this mesh
+					#var normal: Vector3 = Vector3(EDGES[edge_index1] - EDGES[edge_index2]).cross(Vector3(EDGES[edge_index3] - EDGES[edge_index2])).normalized()
+					var normal: Vector3 = (intersect - intersect2).cross(intersect3 - intersect2).normalized()
+				
 					# First triangle vertex
 					st.set_normal(normal)
 					st.set_uv(Vector2(1, 1))
-					st.add_vertex(Vector3(EDGES[edge_index1]) + Vector3(i,j,k))
+					var point1: Vector3 = (CORNERS[EDGES1[edge_index1][0]] + CORNERS[EDGES1[edge_index1][1]]) / 2
+					
+					
+					#st.add_vertex(Vector3(point1) + Vector3(i,j,k))
+					st.add_vertex(intersect + Vector3(i,j,k))
 					
 					# Second triangle vertex
 					st.set_normal(normal)
 					st.set_uv(Vector2(1, 1))
-					st.add_vertex(Vector3(EDGES[edge_index2]) + Vector3(i,j,k))
+					var point2: Vector3 = (CORNERS[EDGES1[edge_index2][0]] + CORNERS[EDGES1[edge_index2][1]]) / 2
+					
+					
+					st.add_vertex(intersect2 + Vector3(i,j,k))
 					
 					# Third triangle vertex
 					st.set_normal(normal)
 					st.set_uv(Vector2(1, 1))
-					st.add_vertex(Vector3(EDGES[edge_index3]) + Vector3(i,j,k))
+					var point3: Vector3 = (CORNERS[EDGES1[edge_index3][0]] + CORNERS[EDGES1[edge_index3][1]]) / 2
+					
+					st.add_vertex(intersect3 + Vector3(i,j,k))
 	
 	# Add mesh instance to the world
 	mesh_instance.mesh = st.commit()
@@ -431,10 +464,7 @@ func _populate_grid() -> Array:
 		for y: int in grid_size.y:
 			var y_array: Array[float] = []
 			for z: int in grid_size.z:
-				if abs(noise.get_noise_3d(x,y,z)) > 0.1:
-					y_array.append(1)
-				else:
-					y_array.append(0)
+				y_array.append(abs(noise.get_noise_3d(x,y,z)))
 			x_array.append(y_array)
 		array.append(x_array)
 	return array
@@ -464,8 +494,8 @@ func _get_binary_code(voxel_grid: Array, voxel_position: Vector3i) -> int:
 	for i: int in 8:
 		var corner_position: Vector3i = voxel_position + Vector3i(CORNERS[i])
 		
-		var iso_value: float = voxel_grid[corner_position.x][corner_position.y][corner_position.z]
-		if iso_value > 0.5:
+		var scalar_value: float = voxel_grid[corner_position.x][corner_position.y][corner_position.z]
+		if scalar_value > iso_value:
 			corner_values.append(1)
 		else:
 			corner_values.append(0)
