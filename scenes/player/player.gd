@@ -4,7 +4,7 @@ class_name Player
 const SPEED: float = 5.0
 var current_speed: float = SPEED
 var boost_speed: float = 15
-const JUMP_VELOCITY: float = 10.5
+const JUMP_VELOCITY: float = 5
 
 var is_creative: bool = false
 

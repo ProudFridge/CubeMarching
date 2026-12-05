@@ -1,4 +1,5 @@
 extends Node3D
+class_name MarchingCubes
 
 const STANDARD_MATERIAL: Resource = preload("uid://4hla76h7dyli")
 
@@ -332,7 +333,6 @@ const LOOKUP_TABLE: Array = [
 []];
 #endregion
 
-var spacing: float = 5
 var grid: Array = []
 var iso_value: float = 0.2
 # TODO: Use this method of storing the mesh instance inside a variable to generate chunks later on
@@ -340,20 +340,31 @@ var mesh_instance: MeshInstance3D = MeshInstance3D.new()
 var static_body: StaticBody3D = StaticBody3D.new()
 var noise: FastNoiseLite = FastNoiseLite.new()
 var surface_noise: FastNoiseLite = FastNoiseLite.new()
+var chunks: Array[Chunk] = []
 
-# Called when the node enters the scene tree for the first time.
+
 func _ready() -> void:
-	add_child(mesh_instance)
-	mesh_instance.material_override = STANDARD_MATERIAL 
-	
+	# Set up nois
 	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
-	noise.frequency = 0.01
+	noise.frequency = 0.001
 	noise.seed = randi()
 	
 	# Test to generate a surface with no holes
 	surface_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
 	surface_noise.frequency = 0.001
 	surface_noise.seed = randi()
+	
+	for i: int in range(-4, 4):
+		for j: int in range(-4, 4):
+			var chunk: Chunk = Chunk.new(Vector3i(i,0,j))
+			chunk.parent = self
+			chunks.append(chunk)
+	
+	for chunk: Chunk in chunks:
+		add_child(chunk)
+
+	add_child(mesh_instance)
+	mesh_instance.material_override = STANDARD_MATERIAL 
 	
 	var array: Array = []
 	for x: int in grid_size.x:
@@ -370,7 +381,9 @@ func _ready() -> void:
 		for y: int in grid_size.y:
 			for z: int in grid_size.z:
 				var noise_value: float = abs(surface_noise.get_noise_2d(x, z))
-				if noise_value * grid_size.y - y < 1:
+				
+				# TODO: Fix this
+				if noise_value * grid_size.y - y < 1 && noise_value * grid_size.y - y > -1:
 					grid[x][y][z] = noise_value
 				elif y < noise_value * grid_size.y:
 					grid[x][y][z] = 1
@@ -378,11 +391,11 @@ func _ready() -> void:
 					grid[x][y][z] = 0
 			
 	# Marching cubes
-	_marche_cubes(grid)
+	_generate_piece()
 
 
 ## Uses the marching cube algorithm to traverse the given [param grid] and instantiates the resulting mesh
-func _marche_cubes(voxel_grid: Array) -> void:
+static func marche_cubes(voxel_grid: Array, iso_value: float, chunk_position: Vector3i = Vector3i.ZERO, chunk_size: Vector3i = Vector3i(16,16,16)) -> ArrayMesh:
 	# Marching cubes
 	var st: SurfaceTool = SurfaceTool.new()
 	st.clear()
@@ -391,7 +404,7 @@ func _marche_cubes(voxel_grid: Array) -> void:
 	for i: int in voxel_grid.size() - 1:
 		for j: int in voxel_grid[i].size() - 1:
 			for k: int in voxel_grid[i][j].size() - 1:
-				var mesh_indices: Array = LOOKUP_TABLE[_get_binary_code(voxel_grid, Vector3i(i,j,k))]
+				var mesh_indices: Array = LOOKUP_TABLE[_get_binary_code(voxel_grid, Vector3i(i,j,k), iso_value)]
 				
 				for c: int in range(mesh_indices.size() - 1, -1, -3):
 					var computed_edges: Array[Vector3] = []
@@ -401,8 +414,8 @@ func _marche_cubes(voxel_grid: Array) -> void:
 						
 						var P1: Vector3i = CORNERS[EDGES1[edge_index][0]]
 						var P2: Vector3i = CORNERS[EDGES1[edge_index][1]]
-						var V1: float = grid[i + P1.x][j + P1.y][k + P1.z]
-						var V2: float = grid[i + P2.x][j + P2.y][k + P2.z]
+						var V1: float = voxel_grid[i + P1.x][j + P1.y][k + P1.z]
+						var V2: float = voxel_grid[i + P2.x][j + P2.y][k + P2.z]
 						var intersect: Vector3 = Vector3(P1) + (iso_value - V1) * (Vector3((P2 - P1)) / (V2 - V1))
 						# TODO: Add option to disable interpolation
 						#var point1: Vector3 = (CORNERS[EDGES1[edge_index1][0]] + CORNERS[EDGES1[edge_index1][1]]) / 2
@@ -413,18 +426,24 @@ func _marche_cubes(voxel_grid: Array) -> void:
 					for e: int in 3:
 						st.set_normal(normal)
 						st.set_uv(Vector2(1, 1))
-						st.add_vertex(computed_edges[e] + Vector3(i,j,k))
+						st.add_vertex(computed_edges[e] + Vector3(i,j,k) + Vector3(chunk_position) * Vector3(chunk_size))
 						
-	
-	# Add mesh instance to the world
-	mesh_instance.mesh = st.commit()
-	
-	static_body = StaticBody3D.new()
+	return st.commit()
+
+
+# Generates 
+static func generate_collision_shape(mesh_instance: MeshInstance3D) -> CollisionShape3D:
 	var collision_shape: CollisionShape3D = CollisionShape3D.new()
 	collision_shape.shape = mesh_instance.mesh.create_trimesh_shape()
+	return collision_shape
+
+## Temporary method to generate the starter mesh and collision shape
+func _generate_piece() -> void:
+	mesh_instance.mesh = marche_cubes(grid, iso_value)
+	static_body = StaticBody3D.new()
 	add_child(static_body)
-	static_body.add_child(collision_shape)
-	
+	static_body.add_child(generate_collision_shape(mesh_instance))
+
 
 func _populate_grid() -> Array:
 	# Generate the grid for the first time
@@ -458,7 +477,7 @@ func _instantiate_all_combinations() -> void:
 	
 
 ## Returns the 8 bit representation of a voxel configuration at [param voxel_position] in the [param voxel_grid] as an int
-func _get_binary_code(voxel_grid: Array, voxel_position: Vector3i) -> int:
+static func _get_binary_code(voxel_grid: Array, voxel_position: Vector3i, iso_value: float) -> int:
 	var corner_values: Array[int] = []
 	
 	for i: int in 8:
@@ -488,4 +507,4 @@ func _input(event: InputEvent) -> void:
 		_clear_static_body()
 		noise.seed = randi()
 		grid = _populate_grid()
-		_marche_cubes(grid)
+		_generate_piece()
