@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://c6fs0wusfjliu" path="res://scenes/player/camera_3d.gd" id="1_8afob"]
 [ext_resource type="Script" uid="uid://dcnxrhtigw5vo" path="res://scenes/player/player.gd" id="1_dovo2"]
+[ext_resource type="Script" uid="uid://cibj84n4kjn43" path="res://scenes/player/flash_light.gd" id="3_gmlin"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_2m7xh"]
 
@@ -16,7 +17,9 @@ shape = SubResource("CapsuleShape3D_2m7xh")
 [node name="Camera3D" type="Camera3D" parent="." unique_id=353892352]
 script = ExtResource("1_8afob")
 
-[node name="SpotLight3D" type="SpotLight3D" parent="Camera3D" unique_id=50348669]
+[node name="FlashLight" type="SpotLight3D" parent="Camera3D" unique_id=50348669]
 light_energy = 16.0
-spot_range = 29.269
+shadow_enabled = true
+spot_range = 30.0
 spot_angle = 20.019821
+script = ExtResource("3_gmlin")

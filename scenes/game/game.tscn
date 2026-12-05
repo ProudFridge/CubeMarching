@@ -49,6 +49,10 @@ emission_energy_multiplier = 16.0
 
 [node name="Game" type="Node3D" unique_id=2101025415]
 
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=543548218]
+transform = Transform3D(-0.8660254, -0.43301278, 0.24999999, -0.262831, 0.8195932, 0.50910395, -0.4253468, 0.37518921, -0.82359767, 0, 0, 0)
+shadow_enabled = true
+
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=613928137]
 environment = SubResource("Environment_2m7xh")
 
@@ -67,10 +71,6 @@ mesh = SubResource("CylinderMesh_sul5r")
 
 [node name="Player" parent="." unique_id=862626933 instance=ExtResource("1_sul5r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.31265, 0)
-
-[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1924834201]
-transform = Transform3D(0.6422725, -0.7620231, -0.08250499, 0.7582238, 0.61591244, 0.213889, -0.112172514, -0.19993226, 0.9733677, -10.158907, 43.211166, 6.618)
-shadow_enabled = true
 
 [node name="MarchingCubes" parent="." unique_id=1687235407 instance=ExtResource("2_7h61r")]
 
