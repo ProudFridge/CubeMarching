@@ -394,57 +394,27 @@ func _marche_cubes(voxel_grid: Array) -> void:
 				var mesh_indices: Array = LOOKUP_TABLE[_get_binary_code(voxel_grid, Vector3i(i,j,k))]
 				
 				for c: int in range(mesh_indices.size() - 1, -1, -3):
-					var edge_index1: int = mesh_indices[c]
-					var edge_index2: int = mesh_indices[c - 1]
-					var edge_index3: int = mesh_indices[c - 2]
+					var computed_edges: Array[Vector3] = []
 					
-					var P1: Vector3i = CORNERS[EDGES1[edge_index1][0]]
-					var P2: Vector3i = CORNERS[EDGES1[edge_index1][1]]
-					var V1: float = grid[i + P1.x][j + P1.y][k + P1.z]
-					var V2: float = grid[i + P2.x][j + P2.y][k + P2.z]
-					var intersect: Vector3 = Vector3(P1) + (iso_value - V1) * (Vector3((P2 - P1)) / (V2 - V1))
+					for e: int in 3:
+						var edge_index: int = mesh_indices[c - e]
+						
+						var P1: Vector3i = CORNERS[EDGES1[edge_index][0]]
+						var P2: Vector3i = CORNERS[EDGES1[edge_index][1]]
+						var V1: float = grid[i + P1.x][j + P1.y][k + P1.z]
+						var V2: float = grid[i + P2.x][j + P2.y][k + P2.z]
+						var intersect: Vector3 = Vector3(P1) + (iso_value - V1) * (Vector3((P2 - P1)) / (V2 - V1))
+						# TODO: Add option to disable interpolation
+						#var point1: Vector3 = (CORNERS[EDGES1[edge_index1][0]] + CORNERS[EDGES1[edge_index1][1]]) / 2
+						computed_edges.append(intersect)
+						
+					var normal: Vector3 = (computed_edges[0] - computed_edges[1]).cross(computed_edges[2] - computed_edges[1]).normalized()
 					
-					
-					var P12: Vector3i = CORNERS[EDGES1[edge_index2][0]]
-					var P22: Vector3i = CORNERS[EDGES1[edge_index2][1]]
-					var V12: float = grid[i + P12.x][j + P12.y][k + P12.z]
-					var V22: float = grid[i + P22.x][j + P22.y][k + P22.z]
-					var intersect2: Vector3 = Vector3(P12) + (iso_value - V12) * (Vector3((P22 - P12)) / (V22 - V12))
-					
-					
-					var P13: Vector3i = CORNERS[EDGES1[edge_index3][0]]
-					var P23: Vector3i = CORNERS[EDGES1[edge_index3][1]]
-					var V13: float = grid[i + P13.x][j + P13.y][k + P13.z]
-					var V23: float = grid[i + P23.x][j + P23.y][k + P23.z]
-					var intersect3: Vector3 = Vector3(P13) + (iso_value - V13) * (Vector3((P23 - P13)) / (V23 - V13))
-					
-					# Calculate the normal for the this mesh
-					#var normal: Vector3 = Vector3(EDGES[edge_index1] - EDGES[edge_index2]).cross(Vector3(EDGES[edge_index3] - EDGES[edge_index2])).normalized()
-					var normal: Vector3 = (intersect - intersect2).cross(intersect3 - intersect2).normalized()
-				
-					# First triangle vertex
-					st.set_normal(normal)
-					st.set_uv(Vector2(1, 1))
-					var point1: Vector3 = (CORNERS[EDGES1[edge_index1][0]] + CORNERS[EDGES1[edge_index1][1]]) / 2
-					
-					
-					#st.add_vertex(Vector3(point1) + Vector3(i,j,k))
-					st.add_vertex(intersect + Vector3(i,j,k))
-					
-					# Second triangle vertex
-					st.set_normal(normal)
-					st.set_uv(Vector2(1, 1))
-					var point2: Vector3 = (CORNERS[EDGES1[edge_index2][0]] + CORNERS[EDGES1[edge_index2][1]]) / 2
-					
-					
-					st.add_vertex(intersect2 + Vector3(i,j,k))
-					
-					# Third triangle vertex
-					st.set_normal(normal)
-					st.set_uv(Vector2(1, 1))
-					var point3: Vector3 = (CORNERS[EDGES1[edge_index3][0]] + CORNERS[EDGES1[edge_index3][1]]) / 2
-					
-					st.add_vertex(intersect3 + Vector3(i,j,k))
+					for e: int in 3:
+						st.set_normal(normal)
+						st.set_uv(Vector2(1, 1))
+						st.add_vertex(computed_edges[e] + Vector3(i,j,k))
+						
 	
 	# Add mesh instance to the world
 	mesh_instance.mesh = st.commit()
