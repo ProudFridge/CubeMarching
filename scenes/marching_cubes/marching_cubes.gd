@@ -2,7 +2,7 @@ extends Node3D
 
 const STANDARD_MATERIAL: Resource = preload("uid://4hla76h7dyli")
 
-var grid_size: Vector3i = Vector3i(50, 100, 50)
+var grid_size: Vector3i = Vector3i(100, 50, 100)
 
 const CORNERS: PackedVector3Array = [
 	Vector3i(0,0,0),
@@ -322,18 +322,42 @@ var grid: Array = []
 var mesh_instance: MeshInstance3D = MeshInstance3D.new()
 var static_body: StaticBody3D = StaticBody3D.new()
 var noise: FastNoiseLite = FastNoiseLite.new()
+var surface_noise: FastNoiseLite = FastNoiseLite.new()
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	add_child(mesh_instance)
 	mesh_instance.material_override = STANDARD_MATERIAL 
 	
-	
 	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
 	noise.frequency = 0.01
 	noise.seed = randi()
 	
-	grid = _populate_grid()
+	# Test to generate a surface with no holes
+	surface_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	noise.frequency = 0.01
+	noise.seed = randi()
+	
+	var array: Array = []
+	for x: int in grid_size.x:
+		var x_array: Array = []
+		for y: int in grid_size.y:
+			var y_array: Array[float] = []
+			for z: int in grid_size.z:
+				y_array.append(0)
+			x_array.append(y_array)
+		array.append(x_array)
+	grid = array
+	
+	for x: int in grid_size.x:
+		for y: int in grid_size.y:
+			for z: int in grid_size.z:
+				var noise_value: float = abs(surface_noise.get_noise_2d(x, z))
+				if y < noise_value * grid_size.y / 4:
+					grid[x][y][z] = 1
+				else:
+					grid[x][y][z] = 0
+			
 	# Marching cubes
 	_marche_cubes(grid)
 	
@@ -349,18 +373,15 @@ func _ready() -> void:
 	#add_child(mesh_instance_3d)
 
 ## Uses the marching cube algorithm to traverse the given [param grid] and instantiates the resulting mesh
-func _marche_cubes(grid: Array) -> void:
+func _marche_cubes(voxel_grid: Array) -> void:
 	# Marching cubes
 	var st: SurfaceTool = SurfaceTool.new()
 	st.clear()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	
-	var threshold: float = 0.5
-	
-	var vertices: PackedVector3Array = []
-	for i: int in grid.size() - 1:
-		for j: int in grid[i].size() - 1:
-			for k: int in grid[i][j].size() - 1:
+	for i: int in voxel_grid.size() - 1:
+		for j: int in voxel_grid[i].size() - 1:
+			for k: int in voxel_grid[i][j].size() - 1:
 				var mesh_indices: Array = LOOKUP_TABLE[_get_binary_code(grid, Vector3i(i,j,k))]
 				for c: int in range(mesh_indices.size() - 1, -1, -3):
 					var mesh_index1: int = mesh_indices[c]
@@ -421,19 +442,19 @@ func _instantiate_all_combinations() -> void:
 			st.set_uv(Vector2(1, 1))
 			st.add_vertex(EDGES[edge] + Vector3(i,0,0))
 	
-	var mesh_instance: MeshInstance3D = MeshInstance3D.new()
-	mesh_instance.mesh = st.commit()
-	add_child(mesh_instance)
+	var mesh_instance_2d: MeshInstance3D = MeshInstance3D.new()
+	mesh_instance_2d.mesh = st.commit()
+	add_child(mesh_instance_2d)
 	
 
-## Returns the 8 bit representation of a voxel configuration at [param voxel_position] in the [param grid] as an int
-func _get_binary_code(grid: Array, voxel_position: Vector3i) -> int:
+## Returns the 8 bit representation of a voxel configuration at [param voxel_position] in the [param voxel_grid] as an int
+func _get_binary_code(voxel_grid: Array, voxel_position: Vector3i) -> int:
 	var corner_values: Array[int] = []
 	
 	for i: int in 8:
 		var corner_position: Vector3i = voxel_position + Vector3i(CORNERS[i])
 		
-		var iso_value: float = grid[corner_position.x][corner_position.y][corner_position.z]
+		var iso_value: float = voxel_grid[corner_position.x][corner_position.y][corner_position.z]
 		if iso_value > 0.5:
 			corner_values.append(1)
 		else:
@@ -441,7 +462,7 @@ func _get_binary_code(grid: Array, voxel_position: Vector3i) -> int:
 	
 	var value: int = 0
 	for i: int in corner_values.size():
-		value += corner_values[i] * pow(2, i)
+		value += corner_values[i] * int(pow(2, i))
 	return value
 
 
