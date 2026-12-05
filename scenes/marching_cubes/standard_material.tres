@@ -2,4 +2,6 @@
 
 [resource]
 albedo_color = Color(1, 0.39999998, 0.40999985, 1)
+metallic = 1.0
+roughness = 0.66
 emission = Color(0.4392157, 0, 0, 1)

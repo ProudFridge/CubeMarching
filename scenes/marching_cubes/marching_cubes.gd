@@ -32,6 +32,23 @@ const EDGES: Array[Vector3] = [
 	Vector3(0, 0.5, 1),
 ]
 
+## Array containing arrays that describes the two corners that form each edge, used for interpolation
+const EDGES1: Array = [
+	[0,1],
+	[1,2],
+	[2,3],
+	[3,0],
+	[4,5],
+	[5,6],
+	[6,7],
+	[7,4],
+	[0,4],
+	[1,5],
+	[2,6],
+	[3,7],
+]
+
+
 #region
 #	vertex number:
 #		 4--------------5
@@ -318,7 +335,7 @@ const LOOKUP_TABLE: Array = [
 
 var spacing: float = 5
 var grid: Array = []
-# TODO: Use this method of storing the mesh instance inside a varaible to generate chunks later on
+# TODO: Use this method of storing the mesh instance inside a variable to generate chunks later on
 var mesh_instance: MeshInstance3D = MeshInstance3D.new()
 var static_body: StaticBody3D = StaticBody3D.new()
 var noise: FastNoiseLite = FastNoiseLite.new()
@@ -335,8 +352,8 @@ func _ready() -> void:
 	
 	# Test to generate a surface with no holes
 	surface_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
-	noise.frequency = 0.01
-	noise.seed = randi()
+	surface_noise.frequency = 0.001
+	surface_noise.seed = randi()
 	
 	var array: Array = []
 	for x: int in grid_size.x:
@@ -353,24 +370,14 @@ func _ready() -> void:
 		for y: int in grid_size.y:
 			for z: int in grid_size.z:
 				var noise_value: float = abs(surface_noise.get_noise_2d(x, z))
-				if y < noise_value * grid_size.y / 4:
+				if y < noise_value * grid_size.y:
 					grid[x][y][z] = 1
 				else:
 					grid[x][y][z] = 0
 			
 	# Marching cubes
 	_marche_cubes(grid)
-	
-	# Generate cube meshes
-	var st: SurfaceTool = SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	
-	# Add mesh instance to the world
-	var mesh_instance_3d: MeshInstance3D = MeshInstance3D.new()
-	mesh_instance_3d.mesh = st.commit()
-	mesh_instance_3d.material_override = STANDARD_MATERIAL
-	
-	#add_child(mesh_instance_3d)
+
 
 ## Uses the marching cube algorithm to traverse the given [param grid] and instantiates the resulting mesh
 func _marche_cubes(voxel_grid: Array) -> void:
@@ -382,26 +389,29 @@ func _marche_cubes(voxel_grid: Array) -> void:
 	for i: int in voxel_grid.size() - 1:
 		for j: int in voxel_grid[i].size() - 1:
 			for k: int in voxel_grid[i][j].size() - 1:
-				var mesh_indices: Array = LOOKUP_TABLE[_get_binary_code(grid, Vector3i(i,j,k))]
+				var mesh_indices: Array = LOOKUP_TABLE[_get_binary_code(voxel_grid, Vector3i(i,j,k))]
 				for c: int in range(mesh_indices.size() - 1, -1, -3):
-					var mesh_index1: int = mesh_indices[c]
-					var mesh_index2: int = mesh_indices[c - 1]
-					var mesh_index3: int = mesh_indices[c - 2]
+					var edge_index1: int = mesh_indices[c]
+					var edge_index2: int = mesh_indices[c - 1]
+					var edge_index3: int = mesh_indices[c - 2]
 					
 					# Calculate the normal for the this mesh
-					var normal: Vector3 = Vector3(EDGES[mesh_index1] - EDGES[mesh_index2]).cross(Vector3(EDGES[mesh_index3] - EDGES[mesh_index2])).normalized()
+					var normal: Vector3 = Vector3(EDGES[edge_index1] - EDGES[edge_index2]).cross(Vector3(EDGES[edge_index3] - EDGES[edge_index2])).normalized()
 					
+					# First triangle vertex
 					st.set_normal(normal)
 					st.set_uv(Vector2(1, 1))
-					st.add_vertex(Vector3(EDGES[mesh_index1]) + Vector3(i,j,k))
+					st.add_vertex(Vector3(EDGES[edge_index1]) + Vector3(i,j,k))
 					
+					# Second triangle vertex
 					st.set_normal(normal)
 					st.set_uv(Vector2(1, 1))
-					st.add_vertex(Vector3(EDGES[mesh_index2]) + Vector3(i,j,k))
+					st.add_vertex(Vector3(EDGES[edge_index2]) + Vector3(i,j,k))
 					
+					# Third triangle vertex
 					st.set_normal(normal)
 					st.set_uv(Vector2(1, 1))
-					st.add_vertex(Vector3(EDGES[mesh_index3]) + Vector3(i,j,k))
+					st.add_vertex(Vector3(EDGES[edge_index3]) + Vector3(i,j,k))
 	
 	# Add mesh instance to the world
 	mesh_instance.mesh = st.commit()
