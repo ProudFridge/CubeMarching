@@ -23,3 +23,5 @@ shadow_enabled = true
 spot_range = 30.0
 spot_angle = 20.019821
 script = ExtResource("3_gmlin")
+
+[node name="RayCast3D" type="RayCast3D" parent="." unique_id=871380932]

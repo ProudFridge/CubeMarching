@@ -2,8 +2,11 @@
 
 [ext_resource type="PackedScene" uid="uid://dyvgxajnfdcrd" path="res://scenes/player/player.tscn" id="1_sul5r"]
 [ext_resource type="PackedScene" uid="uid://pjthywco8jwj" path="res://scenes/marching_cubes/marching_cubes.tscn" id="2_7h61r"]
+[ext_resource type="Script" uid="uid://bnatk1fx7tics" path="res://scenes/game/ui/label.gd" id="3_0sr1o"]
 
 [sub_resource type="Environment" id="Environment_2m7xh"]
+background_mode = 1
+background_color = Color(0.59012794, 0.787789, 0.84632766, 1)
 glow_intensity = 0.0
 
 [sub_resource type="PhysicsMaterial" id="PhysicsMaterial_2m7xh"]
@@ -39,14 +42,6 @@ material = SubResource("StandardMaterial3D_7h61r")
 size = Vector2(100, 100)
 orientation = 1
 
-[sub_resource type="CylinderMesh" id="CylinderMesh_sul5r"]
-
-[sub_resource type="SphereMesh" id="SphereMesh_2m7xh"]
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ohdgn"]
-emission = Color(1, 1, 1, 1)
-emission_energy_multiplier = 16.0
-
 [node name="Game" type="Node3D" unique_id=2101025415]
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=543548218]
@@ -56,28 +51,27 @@ shadow_enabled = true
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=613928137]
 environment = SubResource("Environment_2m7xh")
 
-[node name="StaticBody3D" type="StaticBody3D" parent="." unique_id=1361906616]
+[node name="Floor" type="StaticBody3D" parent="." unique_id=1361906616]
 physics_material_override = SubResource("PhysicsMaterial_2m7xh")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D" unique_id=1249102025]
+[node name="FloorCollisionShape" type="CollisionShape3D" parent="Floor" unique_id=1249102025]
 shape = SubResource("WorldBoundaryShape3D_2m7xh")
 
-[node name="Floor" type="MeshInstance3D" parent="." unique_id=1152451753]
+[node name="FloorMesh" type="MeshInstance3D" parent="Floor" unique_id=1152451753]
 mesh = SubResource("QuadMesh_2m7xh")
-
-[node name="MeshInstance3D2" type="MeshInstance3D" parent="." unique_id=788534551]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.242656, 0, 0)
-mesh = SubResource("CylinderMesh_sul5r")
 
 [node name="Player" parent="." unique_id=862626933 instance=ExtResource("1_sul5r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.31265, 0)
 
 [node name="MarchingCubes" parent="." unique_id=1687235407 instance=ExtResource("2_7h61r")]
 
-[node name="Sun" type="MeshInstance3D" parent="." unique_id=1589354648]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.3632107, -10.650074)
-mesh = SubResource("SphereMesh_2m7xh")
-surface_material_override/0 = SubResource("StandardMaterial3D_ohdgn")
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=2140174033]
 
-[node name="OmniLight3D" type="OmniLight3D" parent="Sun" unique_id=1056104102]
-light_energy = 16.0
+[node name="VBoxContainer" type="VBoxContainer" parent="CanvasLayer" unique_id=1087257440]
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="Label" type="Label" parent="CanvasLayer/VBoxContainer" unique_id=560151061 node_paths=PackedStringArray("player")]
+layout_mode = 2
+script = ExtResource("3_0sr1o")
+player = NodePath("../../../Player")

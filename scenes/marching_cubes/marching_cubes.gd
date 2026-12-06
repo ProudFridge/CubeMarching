@@ -344,7 +344,7 @@ var chunks: Array[Chunk] = []
 
 
 func _ready() -> void:
-	# Set up nois
+	# Set up noise
 	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
 	noise.frequency = 0.001
 	noise.seed = randi()
@@ -352,6 +352,7 @@ func _ready() -> void:
 	# Test to generate a surface with no holes
 	surface_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
 	surface_noise.frequency = 0.001
+	#surface_noise.frequency = 0.01
 	surface_noise.seed = randi()
 	
 	for i: int in range(-4, 4):
@@ -404,7 +405,7 @@ static func marche_cubes(voxel_grid: Array, iso_value: float, chunk_position: Ve
 	for i: int in voxel_grid.size() - 1:
 		for j: int in voxel_grid[i].size() - 1:
 			for k: int in voxel_grid[i][j].size() - 1:
-				var mesh_indices: Array = LOOKUP_TABLE[_get_binary_code(voxel_grid, Vector3i(i,j,k), iso_value)]
+				var mesh_indices: Array = LOOKUP_TABLE[_get_voxel_code(voxel_grid, Vector3i(i,j,k), iso_value)]
 				
 				for c: int in range(mesh_indices.size() - 1, -1, -3):
 					var computed_edges: Array[Vector3] = []
@@ -477,23 +478,16 @@ func _instantiate_all_combinations() -> void:
 	
 
 ## Returns the 8 bit representation of a voxel configuration at [param voxel_position] in the [param voxel_grid] as an int
-static func _get_binary_code(voxel_grid: Array, voxel_position: Vector3i, iso_value: float) -> int:
-	var corner_values: Array[int] = []
-	
+static func _get_voxel_code(voxel_grid: Array, voxel_position: Vector3i, iso_value: float) -> int:
+	var cube_index: int = 0
+
 	for i: int in 8:
 		var corner_position: Vector3i = voxel_position + Vector3i(CORNERS[i])
-		
 		var scalar_value: float = voxel_grid[corner_position.x][corner_position.y][corner_position.z]
-		if scalar_value > iso_value:
-			corner_values.append(1)
-		else:
-			corner_values.append(0)
 	
-	var value: int = 0
-	for i: int in corner_values.size():
-		value += corner_values[i] * int(pow(2, i))
-	return value
-
+		if scalar_value > iso_value: cube_index |= int(pow(2, i))
+	
+	return cube_index
 
 func _clear_static_body() -> void:
 	var children: Array[Node] = static_body.get_children()
