@@ -30,19 +30,20 @@ func generate_chunk() -> void:
 
 func _generate_grid() -> void:
 	var array: Array = []
-	for x: int in chunk_size.x:
+	for x: int in chunk_size.x + 1:
 		var x_array: Array = []
-		for y: int in chunk_size.y:
+		for y: int in chunk_size.y + 1:
 			var y_array: Array[float] = []
-			for z: int in chunk_size.z:
+			for z: int in chunk_size.z + 1:
 				y_array.append(0)
 			x_array.append(y_array)
 		array.append(x_array)
 	scalar_grid = array
 	
-	for x: int in chunk_size.x:
-		for y: int in chunk_size.y:
-			for z: int in chunk_size.z:
+	# Have to use +1 or else there will be gaps between each chunk
+	for x: int in chunk_size.x + 1:
+		for y: int in chunk_size.y + 1:
+			for z: int in chunk_size.z + 1:
 				var noise_value: float = abs(parent.surface_noise.get_noise_3d(
 					x + chunk_position.x * chunk_size.x,
 					y + chunk_position.y * chunk_size.y, 

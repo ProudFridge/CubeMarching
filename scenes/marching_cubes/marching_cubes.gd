@@ -365,35 +365,35 @@ func _ready() -> void:
 	for chunk: Chunk in chunks:
 		add_child(chunk)
 
-	add_child(mesh_instance)
-	mesh_instance.material_override = STANDARD_MATERIAL 
-	
-	var array: Array = []
-	for x: int in grid_size.x:
-		var x_array: Array = []
-		for y: int in grid_size.y:
-			var y_array: Array[float] = []
-			for z: int in grid_size.z:
-				y_array.append(0)
-			x_array.append(y_array)
-		array.append(x_array)
-	grid = array
-	
-	for x: int in grid_size.x:
-		for y: int in grid_size.y:
-			for z: int in grid_size.z:
-				var noise_value: float = abs(surface_noise.get_noise_2d(x, z))
-				
-				# TODO: Fix this
-				if noise_value * grid_size.y - y < 1 && noise_value * grid_size.y - y > -1:
-					grid[x][y][z] = noise_value
-				elif y < noise_value * grid_size.y:
-					grid[x][y][z] = 1
-				else:
-					grid[x][y][z] = 0
-			
-	# Marching cubes
-	_generate_piece()
+	#add_child(mesh_instance)
+	#mesh_instance.material_override = STANDARD_MATERIAL 
+	#
+	#var array: Array = []
+	#for x: int in grid_size.x + 1:
+		#var x_array: Array = []
+		#for y: int in grid_size.y + 1:
+			#var y_array: Array[float] = []
+			#for z: int in grid_size.z + 1:
+				#y_array.append(0)
+			#x_array.append(y_array)
+		#array.append(x_array)
+	#grid = array
+	#
+	#for x: int in grid_size.x + 1:
+		#for y: int in grid_size.y + 1:
+			#for z: int in grid_size.z + 1:
+				#var noise_value: float = abs(surface_noise.get_noise_2d(x, z))
+				#
+				## TODO: Fix this
+				#if noise_value * grid_size.y - y < 1 && noise_value * grid_size.y - y > -1:
+					#grid[x][y][z] = noise_value
+				#elif y < noise_value * grid_size.y:
+					#grid[x][y][z] = 1
+				#else:
+					#grid[x][y][z] = 0
+			#
+	## Marching cubes
+	#_generate_piece()
 
 
 ## Uses the marching cube algorithm to traverse the given [param grid] and instantiates the resulting mesh
@@ -402,7 +402,7 @@ static func marche_cubes(voxel_grid: Array, iso_value: float, chunk_position: Ve
 	var st: SurfaceTool = SurfaceTool.new()
 	st.clear()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	
+	print(voxel_grid.size())
 	for i: int in voxel_grid.size() - 1:
 		for j: int in voxel_grid[i].size() - 1:
 			for k: int in voxel_grid[i][j].size() - 1:
