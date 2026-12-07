@@ -43,21 +43,21 @@ func _generate_grid() -> void:
 	for x: int in chunk_size.x:
 		for y: int in chunk_size.y:
 			for z: int in chunk_size.z:
-				#var noise_value: float = abs(parent.surface_noise.get_noise_3d(
-					#x + chunk_position.x * chunk_size.x,
-					#y + chunk_position.y * chunk_size.y, 
-					#z + chunk_position.z * chunk_size.z))
-				
-				var noise_value: float = abs(parent.surface_noise.get_noise_2d(
+				var noise_value: float = abs(parent.surface_noise.get_noise_3d(
 					x + chunk_position.x * chunk_size.x,
-					z + chunk_position.z * chunk_size.z))	
+					y + chunk_position.y * chunk_size.y, 
+					z + chunk_position.z * chunk_size.z))
 				
-				#scalar_grid[x][y][z] = noise_value
+				#var noise_value: float = abs(parent.surface_noise.get_noise_2d(
+					#x + chunk_position.x * chunk_size.x,
+					#z + chunk_position.z * chunk_size.z))	
+				
+				scalar_grid[x][y][z] = noise_value
 				## TODO: Fix this
-				if noise_value * parent.grid_size.y - y < 1 && noise_value * parent.grid_size.y - y > -1:
-					scalar_grid[x][y][z] = noise_value
-				elif y + chunk_position.y * chunk_size.y < noise_value * max_height:
-					scalar_grid[x][y][z] = 1
-				else:
-					scalar_grid[x][y][z] = 0
+				#if noise_value * parent.grid_size.y - y < 1 && noise_value * parent.grid_size.y - y > -1:
+					#scalar_grid[x][y][z] = noise_value
+				#elif y + chunk_position.y * chunk_size.y < noise_value * max_height:
+					#scalar_grid[x][y][z] = 1
+				#else:
+					#scalar_grid[x][y][z] = 0
 			

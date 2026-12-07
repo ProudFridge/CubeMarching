@@ -351,15 +351,16 @@ func _ready() -> void:
 	
 	# Test to generate a surface with no holes
 	surface_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
-	surface_noise.frequency = 0.001
-	#surface_noise.frequency = 0.01
+	#surface_noise.frequency = 0.001
+	surface_noise.frequency = 0.005
 	surface_noise.seed = randi()
 	
 	for i: int in range(-4, 4):
-		for j: int in range(-4, 4):
-			var chunk: Chunk = Chunk.new(Vector3i(i,0,j))
-			chunk.parent = self
-			chunks.append(chunk)
+		for j: int in range(0, 2):
+			for k: int in range(-4, 4):
+				var chunk: Chunk = Chunk.new(Vector3i(i,j,k))
+				chunk.parent = self
+				chunks.append(chunk)
 	
 	for chunk: Chunk in chunks:
 		add_child(chunk)
@@ -405,6 +406,7 @@ static func marche_cubes(voxel_grid: Array, iso_value: float, chunk_position: Ve
 	for i: int in voxel_grid.size() - 1:
 		for j: int in voxel_grid[i].size() - 1:
 			for k: int in voxel_grid[i][j].size() - 1:
+				
 				var mesh_indices: Array = LOOKUP_TABLE[_get_voxel_code(voxel_grid, Vector3i(i,j,k), iso_value)]
 				
 				for c: int in range(mesh_indices.size() - 1, -1, -3):
@@ -428,7 +430,7 @@ static func marche_cubes(voxel_grid: Array, iso_value: float, chunk_position: Ve
 						st.set_normal(normal)
 						st.set_uv(Vector2(1, 1))
 						st.add_vertex(computed_edges[e] + Vector3(i,j,k) + Vector3(chunk_position) * Vector3(chunk_size))
-						
+	
 	return st.commit()
 
 
@@ -459,7 +461,7 @@ func _populate_grid() -> Array:
 		array.append(x_array)
 	return array
 
-
+## Instantiates all marching cube combinations
 func _instantiate_all_combinations() -> void:
 	var st: SurfaceTool = SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
