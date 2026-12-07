@@ -5,8 +5,8 @@
 [ext_resource type="Script" uid="uid://bnatk1fx7tics" path="res://scenes/game/ui/label.gd" id="3_0sr1o"]
 
 [sub_resource type="Environment" id="Environment_2m7xh"]
-background_mode = 1
 background_color = Color(0.59012794, 0.787789, 0.84632766, 1)
+ambient_light_source = 2
 ambient_light_color = Color(1, 1, 1, 1)
 ambient_light_energy = 16.0
 glow_intensity = 0.0

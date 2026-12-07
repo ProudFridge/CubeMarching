@@ -7,27 +7,35 @@ static var chunk_size: Vector3i = Vector3i(32,32,32)
 var parent: MarchingCubes
 
 ## Store the mesh instance
-var mesh_instance: MeshInstance3D = MeshInstance3D.new()
+var mesh_instance: MeshInstance3D
 ## Store the collision shape
-var static_body: StaticBody3D = StaticBody3D.new()
+var static_body: StaticBody3D
 var scalar_grid: Array = []
 var chunk_position: Vector3i
 var max_height: int = 50
+
+var _thread: Thread
 
 func _init(chunk_position: Vector3i) -> void:
 	self.chunk_position = chunk_position
 
 func _ready() -> void:
-	add_child(mesh_instance)
-	add_child(static_body)
+	_thread = Thread.new()
 	_generate_grid()
-	generate_chunk()
+	_thread.start(generate_chunk)
 	
-
+	
 func generate_chunk() -> void:
+	mesh_instance = MeshInstance3D.new()
 	mesh_instance.mesh = MarchingCubes.marche_cubes(scalar_grid, parent.iso_value, chunk_position, chunk_size)
+	mesh_instance.material_override = preload("uid://4hla76h7dyli")
+	
+	static_body = StaticBody3D.new()
 	static_body.add_child(MarchingCubes.generate_collision_shape(mesh_instance))
-
+	
+	add_child.call_deferred(mesh_instance)
+	add_child.call_deferred(static_body)
+	
 func _generate_grid() -> void:
 	var array: Array = []
 	for x: int in chunk_size.x + 1:
@@ -61,4 +69,7 @@ func _generate_grid() -> void:
 					#scalar_grid[x][y][z] = 1
 				#else:
 					#scalar_grid[x][y][z] = 0
-			
+
+# Thread must be disposed (or "joined"), for portability.
+func _exit_tree() -> void:
+	_thread.wait_to_finish()

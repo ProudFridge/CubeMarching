@@ -340,7 +340,7 @@ var mesh_instance: MeshInstance3D = MeshInstance3D.new()
 var static_body: StaticBody3D = StaticBody3D.new()
 var noise: FastNoiseLite = FastNoiseLite.new()
 var surface_noise: FastNoiseLite = FastNoiseLite.new()
-var chunks: Array[Chunk] = []
+var _chunks: Array[Chunk] = []
 
 
 func _ready() -> void:
@@ -355,15 +355,7 @@ func _ready() -> void:
 	surface_noise.frequency = 0.005
 	surface_noise.seed = randi()
 	
-	for i: int in range(-4, 4):
-		for j: int in range(0, 2):
-			for k: int in range(-4, 4):
-				var chunk: Chunk = Chunk.new(Vector3i(i,j,k))
-				chunk.parent = self
-				chunks.append(chunk)
-	
-	for chunk: Chunk in chunks:
-		add_child(chunk)
+	_generate_chunks()
 
 	#add_child(mesh_instance)
 	#mesh_instance.material_override = STANDARD_MATERIAL 
@@ -402,7 +394,7 @@ static func marche_cubes(voxel_grid: Array, iso_value: float, chunk_position: Ve
 	var st: SurfaceTool = SurfaceTool.new()
 	st.clear()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	print(voxel_grid.size())
+	
 	for i: int in voxel_grid.size() - 1:
 		for j: int in voxel_grid[i].size() - 1:
 			for k: int in voxel_grid[i][j].size() - 1:
@@ -427,10 +419,11 @@ static func marche_cubes(voxel_grid: Array, iso_value: float, chunk_position: Ve
 					var normal: Vector3 = (computed_edges[0] - computed_edges[1]).cross(computed_edges[2] - computed_edges[1]).normalized()
 					
 					for e: int in 3:
+						#st.set_color(Color.from_hsv(randf_range(0, 1), 1, 1))
 						st.set_normal(normal)
 						st.set_uv(Vector2(1, 1))
 						st.add_vertex(computed_edges[e] + Vector3(i,j,k) + Vector3(chunk_position) * Vector3(chunk_size))
-	
+						
 	return st.commit()
 
 
@@ -497,10 +490,27 @@ func _clear_static_body() -> void:
 		child.queue_free()
 	static_body.queue_free()
 
+func _generate_chunks() -> void:
+	for i: int in range(-4, 4):
+		for j: int in range(0, 2):
+			for k: int in range(-4, 4):
+				var chunk: Chunk = Chunk.new(Vector3i(i,j,k))
+				chunk.parent = self
+				_chunks.append(chunk)
+	
+	for chunk: Chunk in _chunks:
+		add_child(chunk)
+
 
 func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("reload_mesh"):
-		_clear_static_body()
-		noise.seed = randi()
-		grid = _populate_grid()
-		_generate_piece()
+		for chunk: Chunk in _chunks:
+			chunk.queue_free()
+		_chunks.clear()
+		_generate_chunks.call_deferred()
+		
+		
+		#_clear_static_body()
+		surface_noise.seed = randi()
+		#grid = _populate_grid()
+		#_generate_piece()
