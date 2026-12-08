@@ -15,14 +15,20 @@ var chunk_position: Vector3i
 var max_height: int = 50
 
 var _thread: Thread
+static var _thread_pool: Dictionary[Thread, bool] = {}
+static var _thread_pool_amount: int = 10
 
 func _init(chunk_position: Vector3i) -> void:
+	_thread = Thread.new()
+	
+	#for i: int in _thread_pool_amount:
+		#_thread_pool[Thread.new()] = true
+	
 	self.chunk_position = chunk_position
 
 func _ready() -> void:
-	_thread = Thread.new()
+	#_thread = Thread.new()
 	_thread.start(generate_chunk)
-	
 	
 func generate_chunk() -> void:
 	_generate_grid()

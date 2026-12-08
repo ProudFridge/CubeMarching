@@ -475,13 +475,7 @@ func _instantiate_all_combinations() -> void:
 ## Returns the 8 bit representation of a voxel configuration at [param voxel_position] in the [param voxel_grid] as an int
 static func _get_voxel_code(voxel_grid: Array, voxel_position: Vector3i, iso_value: float) -> int:
 	var cube_index: int = 0
-#
-	#for i: int in 8:
-		#var corner_position: Vector3i = voxel_position + Vector3i(CORNERS[i])
-		#var scalar_value: float = voxel_grid[corner_position.x][corner_position.y][corner_position.z]
-	#
-		#if scalar_value > iso_value: cube_index |= int(pow(2, i))
-		
+
 	var corner_position0: Vector3i = voxel_position + Vector3i(CORNERS[0])
 	var corner_position1: Vector3i = voxel_position + Vector3i(CORNERS[1])
 	var corner_position2: Vector3i = voxel_position + Vector3i(CORNERS[2])
@@ -490,24 +484,15 @@ static func _get_voxel_code(voxel_grid: Array, voxel_position: Vector3i, iso_val
 	var corner_position5: Vector3i = voxel_position + Vector3i(CORNERS[5])
 	var corner_position6: Vector3i = voxel_position + Vector3i(CORNERS[6])
 	var corner_position7: Vector3i = voxel_position + Vector3i(CORNERS[7])
-	
-	var scalar_value0: float = voxel_grid[corner_position0.x][corner_position0.y][corner_position0.z]
-	var scalar_value1: float = voxel_grid[corner_position1.x][corner_position1.y][corner_position1.z]
-	var scalar_value2: float = voxel_grid[corner_position2.x][corner_position2.y][corner_position2.z]
-	var scalar_value3: float = voxel_grid[corner_position3.x][corner_position3.y][corner_position3.z]
-	var scalar_value4: float = voxel_grid[corner_position4.x][corner_position4.y][corner_position4.z]
-	var scalar_value5: float = voxel_grid[corner_position5.x][corner_position5.y][corner_position5.z]
-	var scalar_value6: float = voxel_grid[corner_position6.x][corner_position6.y][corner_position6.z]
-	var scalar_value7: float = voxel_grid[corner_position7.x][corner_position7.y][corner_position7.z]
 
-	if scalar_value0 > iso_value: cube_index |= int(pow(2, 0))
-	if scalar_value1 > iso_value: cube_index |= int(pow(2, 1))
-	if scalar_value2 > iso_value: cube_index |= int(pow(2, 2))
-	if scalar_value3 > iso_value: cube_index |= int(pow(2, 3))
-	if scalar_value4 > iso_value: cube_index |= int(pow(2, 4))
-	if scalar_value5 > iso_value: cube_index |= int(pow(2, 5))
-	if scalar_value6 > iso_value: cube_index |= int(pow(2, 6))
-	if scalar_value7 > iso_value: cube_index |= int(pow(2, 7))
+	if voxel_grid[corner_position0.x][corner_position0.y][corner_position0.z] > iso_value: cube_index |= int(pow(2, 0))
+	if voxel_grid[corner_position1.x][corner_position1.y][corner_position1.z] > iso_value: cube_index |= int(pow(2, 1))
+	if voxel_grid[corner_position2.x][corner_position2.y][corner_position2.z] > iso_value: cube_index |= int(pow(2, 2))
+	if voxel_grid[corner_position3.x][corner_position3.y][corner_position3.z] > iso_value: cube_index |= int(pow(2, 3))
+	if voxel_grid[corner_position4.x][corner_position4.y][corner_position4.z] > iso_value: cube_index |= int(pow(2, 4))
+	if voxel_grid[corner_position5.x][corner_position5.y][corner_position5.z] > iso_value: cube_index |= int(pow(2, 5))
+	if voxel_grid[corner_position6.x][corner_position6.y][corner_position6.z] > iso_value: cube_index |= int(pow(2, 6))
+	if voxel_grid[corner_position7.x][corner_position7.y][corner_position7.z] > iso_value: cube_index |= int(pow(2, 7))
 	
 	return cube_index
 
@@ -518,9 +503,9 @@ func _clear_static_body() -> void:
 	static_body.queue_free()
 
 func _generate_chunks() -> void:
-	for i: int in range(-4, 4):
+	for i: int in range(-2, 2):
 		for j: int in range(0, 2):
-			for k: int in range(-4, 4):
+			for k: int in range(-2, 2):
 				var chunk: Chunk = Chunk.new(Vector3i(i,j,k))
 				chunk.parent = self
 				_chunks.append(chunk)

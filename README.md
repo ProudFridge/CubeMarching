@@ -1,0 +1,14 @@
+# Cube Marching
+A cube marching demo made in Godot with a multithreaded chunk system (that doesn't always work).
+
+### How to run
+- You can play the game by downloading the exectuable from its [itch page](https://proudfridge.itch.io/marching-cubes) or from the releases page on GitHub
+  - Note: I can't seem to get it working on the web version because of the threads that are created to generate the chunks.
+
+### Controls
+- W/A/S/D: Move forward/left/backward/right
+- E: Toggle the flashlight
+- Alt: Toggle flight
+- Space: Jump or fly if it's enabled 
+- Escape: Uncapture the mouse
+- Ctrl: Sprint
