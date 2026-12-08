@@ -1,5 +1,5 @@
 # Cube Marching
-A cube marching demo made in Godot with a multithreaded chunk system (that doesn't always work).
+A cube marching demo made in Godot with a multithreaded chunk system. The lookup table used in this project was taken from [this website](https://paulbourke.net/geometry/polygonise/), which was essential to my understanding of the marching cubes algorithm.
 
 ### How to run
 - You can play the game by downloading the exectuable from its [itch page](https://proudfridge.itch.io/marching-cubes) or from the releases page on GitHub
