@@ -11,7 +11,7 @@ var is_creative: bool = false
 @onready var camera_3d: Camera3D = $Camera3D
 
 func _physics_process(delta: float) -> void:
-	if Input.is_action_pressed("ctrl"):
+	if Input.is_action_pressed("sprint"):
 		current_speed = boost_speed
 	else:
 		current_speed = SPEED
