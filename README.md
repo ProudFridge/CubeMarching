@@ -12,3 +12,4 @@ A cube marching demo made in Godot with a multithreaded chunk system. The lookup
 - Space: Jump or fly if it's enabled 
 - Escape: Uncapture the mouse
 - Ctrl: Sprint
+<img width="1600" height="833" alt="Godot_v4 7 2-stable_win64_1g92ZgM9EX" src="https://github.com/user-attachments/assets/0057efbf-9d9f-422b-922f-357773eed842" />
