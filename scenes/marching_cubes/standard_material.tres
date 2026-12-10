@@ -11,10 +11,7 @@ noise = SubResource("FastNoiseLite_wcqc2")
 
 [resource]
 vertex_color_use_as_albedo = true
-albedo_color = Color(0.75261426, 0.83768964, 0.41165042, 1)
 albedo_texture = SubResource("NoiseTexture2D_h0uhf")
 metallic = 1.0
 roughness = 0.66
-emission_enabled = true
-emission = Color(0.08100154, 0.3600029, 1.5883148e-06, 1)
 emission_energy_multiplier = 0.05

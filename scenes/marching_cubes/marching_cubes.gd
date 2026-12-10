@@ -335,15 +335,25 @@ const LOOKUP_TABLE: Array = [
 
 var grid: Array = []
 var iso_value: float = 0.2
+static var color_gradient: Gradient = Gradient.new()
 # TODO: Use this method of storing the mesh instance inside a variable to generate chunks later on
 var mesh_instance: MeshInstance3D = MeshInstance3D.new()
 var static_body: StaticBody3D = StaticBody3D.new()
+
+# TODO: Remove storing two nosies
 var noise: FastNoiseLite = FastNoiseLite.new()
 var surface_noise: FastNoiseLite = FastNoiseLite.new()
-var _chunks: Array[Chunk] = []
 
+var _chunks: Array[Chunk] = []
+static var max_height: float = 1000
 
 func _ready() -> void:
+	# Set up gradient
+	color_gradient.add_point(0, Color.BLACK)
+	color_gradient.add_point(1, Color.RED)
+	color_gradient.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_LINEAR
+	
+	
 	# Set up noise
 	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
 	noise.frequency = 0.001
@@ -420,9 +430,12 @@ static func marche_cubes(voxel_grid: Array, iso_value: float, chunk_position: Ve
 					
 					for e: int in 3:
 						#st.set_color(Color.from_hsv(randf_range(0, 1), 1, 1))
+						var vertex_position: Vector3 = computed_edges[e] + Vector3(i,j,k) + Vector3(chunk_position) * Vector3(chunk_size)
+						#st.set_color(Color.from_hsv(vertex_position.y, 1, 1))
+						st.set_color(color_gradient.sample(vertex_position.y / max_height))
 						st.set_normal(normal)
 						st.set_uv(Vector2(1, 1))
-						st.add_vertex(computed_edges[e] + Vector3(i,j,k) + Vector3(chunk_position) * Vector3(chunk_size))
+						st.add_vertex(vertex_position)
 						
 	return st.commit()
 
@@ -504,7 +517,7 @@ func _clear_static_body() -> void:
 
 func _generate_chunks() -> void:
 	for i: int in range(-2, 2):
-		for j: int in range(0, 2):
+		for j: int in range(0, 6):
 			for k: int in range(-2, 2):
 				var chunk: Chunk = Chunk.new(Vector3i(i,j,k))
 				chunk.parent = self

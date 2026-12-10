@@ -14,9 +14,7 @@ var scalar_grid: Array = []
 var chunk_position: Vector3i
 var max_height: int = 50
 
-var _thread: Thread
-static var _thread_pool: Dictionary[Thread, bool] = {}
-static var _thread_pool_amount: int = 10
+var _thread: Thread = Thread.new()
 
 func _init(chunk_position: Vector3i) -> void:
 	_thread = Thread.new()
@@ -29,7 +27,8 @@ func _init(chunk_position: Vector3i) -> void:
 func _ready() -> void:
 	#_thread = Thread.new()
 	_thread.start(generate_chunk)
-	
+
+
 func generate_chunk() -> void:
 	_generate_grid()
 	
