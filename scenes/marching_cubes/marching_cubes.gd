@@ -336,9 +336,6 @@ const LOOKUP_TABLE: Array = [
 var grid: Array = []
 var iso_value: float = 0.2
 static var color_gradient: Gradient = Gradient.new()
-# TODO: Use this method of storing the mesh instance inside a variable to generate chunks later on
-var mesh_instance: MeshInstance3D = MeshInstance3D.new()
-var static_body: StaticBody3D = StaticBody3D.new()
 
 # TODO: Remove storing two nosies
 var noise: FastNoiseLite = FastNoiseLite.new()
@@ -365,36 +362,6 @@ func _ready() -> void:
 	surface_noise.seed = randi()
 	
 	_generate_chunks()
-
-	#add_child(mesh_instance)
-	#mesh_instance.material_override = STANDARD_MATERIAL 
-	#
-	#var array: Array = []
-	#for x: int in grid_size.x + 1:
-		#var x_array: Array = []
-		#for y: int in grid_size.y + 1:
-			#var y_array: Array[float] = []
-			#for z: int in grid_size.z + 1:
-				#y_array.append(0)
-			#x_array.append(y_array)
-		#array.append(x_array)
-	#grid = array
-	#
-	#for x: int in grid_size.x + 1:
-		#for y: int in grid_size.y + 1:
-			#for z: int in grid_size.z + 1:
-				#var noise_value: float = abs(surface_noise.get_noise_2d(x, z))
-				#
-				## TODO: Fix this
-				#if noise_value * grid_size.y - y < 1 && noise_value * grid_size.y - y > -1:
-					#grid[x][y][z] = noise_value
-				#elif y < noise_value * grid_size.y:
-					#grid[x][y][z] = 1
-				#else:
-					#grid[x][y][z] = 0
-			#
-	## Marching cubes
-	#_generate_piece()
 
 
 ## Uses the marching cube algorithm to traverse the given [param grid] and instantiates the resulting mesh
@@ -442,18 +409,11 @@ static func marche_cubes(voxel_grid: Array, iso_value: float, chunk_position: Ve
 	return st.commit()
 
 
-# Generates 
+# Generates the collision shape object for a MeshInstance3D
 static func generate_collision_shape(mesh_instance: MeshInstance3D) -> CollisionShape3D:
 	var collision_shape: CollisionShape3D = CollisionShape3D.new()
 	collision_shape.shape = mesh_instance.mesh.create_trimesh_shape()
 	return collision_shape
-
-## Temporary method to generate the starter mesh and collision shape
-func _generate_piece() -> void:
-	mesh_instance.mesh = marche_cubes(grid, iso_value)
-	static_body = StaticBody3D.new()
-	add_child(static_body)
-	static_body.add_child(generate_collision_shape(mesh_instance))
 
 
 func _populate_grid() -> Array:
@@ -511,11 +471,6 @@ static func _get_voxel_code(voxel_grid: Array, voxel_position: Vector3i, iso_val
 	
 	return cube_index
 
-func _clear_static_body() -> void:
-	var children: Array[Node] = static_body.get_children()
-	for child: Node in children:
-		child.queue_free()
-	static_body.queue_free()
 
 func _generate_chunks() -> void:
 	for i: int in range(-2, 2):
