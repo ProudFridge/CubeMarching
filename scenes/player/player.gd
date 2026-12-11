@@ -25,11 +25,11 @@ func _physics_process(delta: float) -> void:
 		if Input.is_action_just_pressed("jump") and (is_on_floor() or is_on_wall()) :
 			velocity.y = JUMP_VELOCITY
 	else:		
-		if Input.is_action_pressed("jump") and Input.is_action_pressed("shift"):
+		if Input.is_action_pressed("jump") and Input.is_action_pressed("ctrl"):
 			velocity.y = 0
 		elif Input.is_action_pressed("jump"):
 			velocity.y = JUMP_VELOCITY
-		elif Input.is_action_pressed("shift"):
+		elif Input.is_action_pressed("ctrl"):
 			velocity.y = -JUMP_VELOCITY
 		else:
 			velocity.y = 0
