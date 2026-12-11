@@ -12,7 +12,7 @@ var mesh_instance: MeshInstance3D
 var static_body: StaticBody3D
 var scalar_grid: Array = []
 var chunk_position: Vector3i
-var max_height: int = 50
+var max_height: int = 100
 
 var _thread: Thread = Thread.new()
 
@@ -67,7 +67,8 @@ func _generate_grid() -> void:
 					y + chunk_position.y * chunk_size.y, 
 					z + chunk_position.z * chunk_size.z))
 				
-				y_array.append(noise_value)
+				var height: float = chunk_position.y * chunk_size.y + y
+				y_array.append(noise_value * clampf((max_height - height) / max_height, 0, 1))
 				
 				#var noise_value: float = abs(parent.surface_noise.get_noise_2d(
 					#x + chunk_position.x * chunk_size.x,

@@ -6,7 +6,6 @@
 
 [sub_resource type="Environment" id="Environment_2m7xh"]
 background_color = Color(0.59012794, 0.787789, 0.84632766, 1)
-ambient_light_source = 2
 ambient_light_color = Color(1, 1, 1, 1)
 ambient_light_energy = 16.0
 glow_intensity = 0.0
@@ -48,7 +47,6 @@ orientation = 1
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=543548218]
 transform = Transform3D(-0.8660254, -0.43301278, 0.24999999, -0.262831, 0.8195932, 0.50910395, -0.4253468, 0.37518921, -0.82359767, 0, 0, 0)
-shadow_enabled = true
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=613928137]
 environment = SubResource("Environment_2m7xh")

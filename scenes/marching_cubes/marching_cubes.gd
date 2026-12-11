@@ -345,14 +345,13 @@ var noise: FastNoiseLite = FastNoiseLite.new()
 var surface_noise: FastNoiseLite = FastNoiseLite.new()
 
 var _chunks: Array[Chunk] = []
-static var max_height: float = 1000
+static var max_height: float = 200
 
 func _ready() -> void:
 	# Set up gradient
-	color_gradient.add_point(0, Color.BLACK)
-	color_gradient.add_point(1, Color.RED)
-	color_gradient.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_LINEAR
-	
+	color_gradient.add_point(0, Color.DARK_RED)
+	color_gradient.add_point(1.0, Color.RED)
+	print(color_gradient.sample(0.5))
 	
 	# Set up noise
 	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
@@ -432,7 +431,10 @@ static func marche_cubes(voxel_grid: Array, iso_value: float, chunk_position: Ve
 						#st.set_color(Color.from_hsv(randf_range(0, 1), 1, 1))
 						var vertex_position: Vector3 = computed_edges[e] + Vector3(i,j,k) + Vector3(chunk_position) * Vector3(chunk_size)
 						#st.set_color(Color.from_hsv(vertex_position.y, 1, 1))
+						# Set the color of each vertex from a gradient
+						# TODO: Set the color of the entire triangle mesh from the position of the center of the mesh
 						st.set_color(color_gradient.sample(vertex_position.y / max_height))
+						
 						st.set_normal(normal)
 						st.set_uv(Vector2(1, 1))
 						st.add_vertex(vertex_position)
