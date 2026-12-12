@@ -7,6 +7,7 @@ static var color_gradient: Gradient = Gradient.new()
 # TODO: Remove one of the two nosies
 var noise: FastNoiseLite = FastNoiseLite.new()
 var surface_noise: FastNoiseLite = FastNoiseLite.new()
+var generation_type: GENERATION_TYPE = GENERATION_TYPE.FLAT
 
 var _chunks: Array[Chunk] = []
 var _chunk_range: Vector3i = Vector3i(4, 5, 4)
@@ -76,3 +77,8 @@ func _input(event: InputEvent) -> void:
 		
 		#_clear_static_body()
 		surface_noise.seed = randi()
+
+enum GENERATION_TYPE {
+	FLAT,
+	SPHERE
+}

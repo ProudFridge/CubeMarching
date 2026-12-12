@@ -13,7 +13,7 @@ var static_body: StaticBody3D
 
 var scalar_grid: Array = []
 var chunk_position: Vector3i
-var max_height: int = 250
+var max_height: int = 100
 
 
 func _init(p_chunk_position: Vector3i, p_parent: TerrainGenerator) -> void:
@@ -48,27 +48,17 @@ func _generate_grid() -> void:
 		for y: int in chunk_size.y + 1:
 			var y_array: Array[float] = []
 			for z: int in chunk_size.z + 1:
-				#var noise_value: float = abs(parent.surface_noise.get_noise_3d(
-				#	x + chunk_position.x * chunk_size.x,
-				#	y + chunk_position.y * chunk_size.y, 
-				#	z + chunk_position.z * chunk_size.z))
-				#
-				#var height: float = chunk_position.y * chunk_size.y + y
+				var noise_value: float = 0
 				var voxel_position: Vector3 = Vector3(chunk_position.x * chunk_size.x + x, chunk_position.y * chunk_size.y + y, chunk_position.z * chunk_size.z + z)
-				var radius: float = voxel_position.length()
-				#y_array.append(noise_value * clampf((parent.max_height - height) / parent.max_height, 0, 1))
-				#y_array.append(noise_value * clampf((parent.max_height - radius) / parent.max_height, 0, 1))
-				#if radius < parent.max_height:
 				
-				#var noise_value: float = abs(parent.surface_noise.get_noise_3dv(voxel_position.normalized()))
-				var noise_value: float = (50 - radius) / 50 + parent.surface_noise.get_noise_3dv(voxel_position)
-				# Spherical terrain generation
-				#y_array.append(1 * clampf((50 - radius) / 50, 0, 1))
+				# Generate each type of terrain
+				if parent.generation_type == TerrainGenerator.GENERATION_TYPE.FLAT:
+					noise_value = (max_height - voxel_position.y) / max_height + parent.surface_noise.get_noise_3d(voxel_position.x, 0, voxel_position.z)
+				elif parent.generation_type == TerrainGenerator.GENERATION_TYPE.SPHERE:
+					var radius: float = voxel_position.length()
+					noise_value = (50 - radius) / 50 + parent.surface_noise.get_noise_3dv(voxel_position)
+					
 				y_array.append(noise_value)
-				#if radius < 50:
-				#	y_array.append(1)
-				#else:
-				#	y_array.append(0)
 				
 			x_array.append(y_array)
 		scalar_grid.append(x_array)
