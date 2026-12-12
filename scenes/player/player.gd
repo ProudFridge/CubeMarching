@@ -9,6 +9,7 @@ const JUMP_VELOCITY: float = 5
 var is_creative: bool = false
 
 @onready var camera_3d: Camera3D = $Camera3D
+@onready var ray_cast_3d: RayCast3D = $RayCast3D
 
 func _physics_process(delta: float) -> void:
 	if Input.is_action_pressed("sprint"):
@@ -45,7 +46,7 @@ func _physics_process(delta: float) -> void:
 		velocity.z = move_toward(velocity.z, 0, current_speed)
 
 	move_and_slide()
-
+	
 
 func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("toggle_creative"):

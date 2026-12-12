@@ -12,22 +12,37 @@ var mesh_instance: MeshInstance3D
 var static_body: StaticBody3D
 var scalar_grid: Array = []
 var chunk_position: Vector3i
-var max_height: int = 100
+var max_height: int = 250
 
-var _thread: Thread = Thread.new()
+static var _thread: Thread = Thread.new()
+static var _next_gen: Array[Chunk] = []
+static var _generated_first: bool = false
 
-func _init(chunk_position: Vector3i) -> void:
+func _init(p_chunk_position: Vector3i) -> void:
+	_next_gen.append(self)
 	_thread = Thread.new()
 	
 	#for i: int in _thread_pool_amount:
 		#_thread_pool[Thread.new()] = true
 	
-	self.chunk_position = chunk_position
+	self.chunk_position = p_chunk_position
 
-func _ready() -> void:
+#func _ready() -> void:
 	#_thread = Thread.new()
-	_thread.start(generate_chunk)
+	#_thread.start(generate_chunk)
 
+func _process(delta: float) -> void:
+	if _generated_first == false && !_next_gen.is_empty():
+		_thread.start(_next_gen.get(0).generate_chunk)
+		_next_gen.remove_at(0)
+		_generated_first = true
+	
+	if !_thread.is_alive() && !_next_gen.is_empty():
+		_thread.wait_to_finish()
+		_thread = Thread.new()
+		_thread.start(_next_gen.get(0).generate_chunk)
+		_next_gen.remove_at(0)
+		#print("is_alive")
 
 func generate_chunk() -> void:
 	_generate_grid()
