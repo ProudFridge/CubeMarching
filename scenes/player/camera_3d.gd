@@ -1,6 +1,8 @@
 extends Camera3D
 
 var mouse_sensitivity: float = 0.001
+@onready var player: Player = $".."
+
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
@@ -25,11 +27,11 @@ func _input(event: InputEvent) -> void:
 		rotation_y = clamp(rotation_y, -deg_to_rad(70), deg_to_rad(70))
 		
 		# Reset rotation
-		transform.basis = Basis()
+		player.transform.basis = Basis()
 		
 		# Rotate in y then in x
-		rotate_object_local(Vector3(0, 1, 0), rotation_x)
-		rotate_object_local(Vector3(1, 0, 0), rotation_y)
+		player.rotate_object_local(Vector3(0, 1, 0), rotation_x)
+		player.rotate_object_local(Vector3(1, 0, 0), rotation_y)
 	
 	# Release the cursor
 	if event.is_action_pressed("ui_cancel"):

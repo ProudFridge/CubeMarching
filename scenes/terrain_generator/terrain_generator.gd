@@ -33,7 +33,6 @@ func _ready() -> void:
 	color_gradient.add_point(0.5, Color.BLUE)
 	color_gradient.add_point(1.0, Color.RED)
 	#color_gradient.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CONSTANT
-	print(color_gradient.sample(0.5))
 	
 	# Set up noise
 	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
