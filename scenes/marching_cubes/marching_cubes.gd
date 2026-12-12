@@ -430,22 +430,31 @@ func _instantiate_all_combinations() -> void:
 static func _get_voxel_code(voxel_grid: Array, voxel_position: Vector3i, p_iso_value: float) -> int:
 	var cube_index: int = 0
 
-	var corner_position0: Vector3i = voxel_position + Vector3i(CORNERS[0])
-	var corner_position1: Vector3i = voxel_position + Vector3i(CORNERS[1])
-	var corner_position2: Vector3i = voxel_position + Vector3i(CORNERS[2])
-	var corner_position3: Vector3i = voxel_position + Vector3i(CORNERS[3])
-	var corner_position4: Vector3i = voxel_position + Vector3i(CORNERS[4])
-	var corner_position5: Vector3i = voxel_position + Vector3i(CORNERS[5])
-	var corner_position6: Vector3i = voxel_position + Vector3i(CORNERS[6])
-	var corner_position7: Vector3i = voxel_position + Vector3i(CORNERS[7])
-
-	if voxel_grid[corner_position0.x][corner_position0.y][corner_position0.z] > p_iso_value: cube_index |= int(pow(2, 0))
-	if voxel_grid[corner_position1.x][corner_position1.y][corner_position1.z] > p_iso_value: cube_index |= int(pow(2, 1))
-	if voxel_grid[corner_position2.x][corner_position2.y][corner_position2.z] > p_iso_value: cube_index |= int(pow(2, 2))
-	if voxel_grid[corner_position3.x][corner_position3.y][corner_position3.z] > p_iso_value: cube_index |= int(pow(2, 3))
-	if voxel_grid[corner_position4.x][corner_position4.y][corner_position4.z] > p_iso_value: cube_index |= int(pow(2, 4))
-	if voxel_grid[corner_position5.x][corner_position5.y][corner_position5.z] > p_iso_value: cube_index |= int(pow(2, 5))
-	if voxel_grid[corner_position6.x][corner_position6.y][corner_position6.z] > p_iso_value: cube_index |= int(pow(2, 6))
-	if voxel_grid[corner_position7.x][corner_position7.y][corner_position7.z] > p_iso_value: cube_index |= int(pow(2, 7))
+	#var corner_position0: Vector3i = voxel_position + Vector3i(CORNERS[0])
+	#var corner_position1: Vector3i = voxel_position + Vector3i(CORNERS[1])
+	#var corner_position2: Vector3i = voxel_position + Vector3i(CORNERS[2])
+	#var corner_position3: Vector3i = voxel_position + Vector3i(CORNERS[3])
+	#var corner_position4: Vector3i = voxel_position + Vector3i(CORNERS[4])
+	#var corner_position5: Vector3i = voxel_position + Vector3i(CORNERS[5])
+	#var corner_position6: Vector3i = voxel_position + Vector3i(CORNERS[6])
+	#var corner_position7: Vector3i = voxel_position + Vector3i(CORNERS[7])
+#
+	#if voxel_grid[corner_position0.x][corner_position0.y][corner_position0.z] > p_iso_value: cube_index |= int(pow(2, 0))
+	#if voxel_grid[corner_position1.x][corner_position1.y][corner_position1.z] > p_iso_value: cube_index |= int(pow(2, 1))
+	#if voxel_grid[corner_position2.x][corner_position2.y][corner_position2.z] > p_iso_value: cube_index |= int(pow(2, 2))
+	#if voxel_grid[corner_position3.x][corner_position3.y][corner_position3.z] > p_iso_value: cube_index |= int(pow(2, 3))
+	#if voxel_grid[corner_position4.x][corner_position4.y][corner_position4.z] > p_iso_value: cube_index |= int(pow(2, 4))
+	#if voxel_grid[corner_position5.x][corner_position5.y][corner_position5.z] > p_iso_value: cube_index |= int(pow(2, 5))
+	#if voxel_grid[corner_position6.x][corner_position6.y][corner_position6.z] > p_iso_value: cube_index |= int(pow(2, 6))
+	#if voxel_grid[corner_position7.x][corner_position7.y][corner_position7.z] > p_iso_value: cube_index |= int(pow(2, 7))
+	
+	if voxel_grid[(voxel_position + Vector3i(CORNERS[0])).x][(voxel_position + Vector3i(CORNERS[0])).y][(voxel_position + Vector3i(CORNERS[0])).z] > p_iso_value: cube_index |= int(pow(2, 0))
+	if voxel_grid[(voxel_position + Vector3i(CORNERS[1])).x][(voxel_position + Vector3i(CORNERS[1])).y][(voxel_position + Vector3i(CORNERS[1])).z] > p_iso_value: cube_index |= int(pow(2, 1))
+	if voxel_grid[(voxel_position + Vector3i(CORNERS[2])).x][(voxel_position + Vector3i(CORNERS[2])).y][(voxel_position + Vector3i(CORNERS[2])).z] > p_iso_value: cube_index |= int(pow(2, 2))
+	if voxel_grid[(voxel_position + Vector3i(CORNERS[3])).x][(voxel_position + Vector3i(CORNERS[3])).y][(voxel_position + Vector3i(CORNERS[3])).z] > p_iso_value: cube_index |= int(pow(2, 3))
+	if voxel_grid[(voxel_position + Vector3i(CORNERS[4])).x][(voxel_position + Vector3i(CORNERS[4])).y][(voxel_position + Vector3i(CORNERS[4])).z] > p_iso_value: cube_index |= int(pow(2, 4))
+	if voxel_grid[(voxel_position + Vector3i(CORNERS[5])).x][(voxel_position + Vector3i(CORNERS[5])).y][(voxel_position + Vector3i(CORNERS[5])).z] > p_iso_value: cube_index |= int(pow(2, 5))
+	if voxel_grid[(voxel_position + Vector3i(CORNERS[6])).x][(voxel_position + Vector3i(CORNERS[6])).y][(voxel_position + Vector3i(CORNERS[6])).z] > p_iso_value: cube_index |= int(pow(2, 6))
+	if voxel_grid[(voxel_position + Vector3i(CORNERS[7])).x][(voxel_position + Vector3i(CORNERS[7])).y][(voxel_position + Vector3i(CORNERS[7])).z] > p_iso_value: cube_index |= int(pow(2, 7))
 	
 	return cube_index

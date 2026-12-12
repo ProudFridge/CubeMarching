@@ -10,15 +10,11 @@ var parent: TerrainGenerator
 var mesh_instance: MeshInstance3D
 ## Store the collision shape
 var static_body: StaticBody3D
+
 var scalar_grid: Array = []
 var chunk_position: Vector3i
 var max_height: int = 250
 
-#static var _thread: Thread = Thread.new()
-#static var _thread_pool: Array[Thread] = []
-#
-#static var _next_gen: Array[Chunk] = []
-#static var _generated_first: bool = false
 
 func _init(p_chunk_position: Vector3i, p_parent: TerrainGenerator) -> void:
 	parent = p_parent
@@ -29,19 +25,6 @@ func _init(p_chunk_position: Vector3i, p_parent: TerrainGenerator) -> void:
 	
 	self.chunk_position = p_chunk_position
 
-
-#func _process(delta: float) -> void:
-	#if _generated_first == false && !_next_gen.is_empty():
-	#	_thread.start(_next_gen.get(0).generate_chunk)
-	#	_next_gen.remove_at(0)
-	#	_generated_first = true
-	#
-	#if !_thread.is_alive() && !_next_gen.is_empty():
-	#	_thread.wait_to_finish()
-	#	_thread = Thread.new()
-	#	_thread.start(_next_gen.get(0).generate_chunk)
-	#	_next_gen.remove_at(0)
-		#print("is_alive")
 
 func generate_chunk() -> void:
 	_generate_grid()
@@ -56,7 +39,9 @@ func generate_chunk() -> void:
 	
 	add_child.call_deferred(mesh_instance)
 	add_child.call_deferred(static_body)
-	
+
+
+## Generates the voxel grid using the parent's 3d noise
 func _generate_grid() -> void:
 	for x: int in chunk_size.x + 1:
 		var x_array: Array = []

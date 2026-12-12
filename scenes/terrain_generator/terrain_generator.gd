@@ -9,15 +9,15 @@ var noise: FastNoiseLite = FastNoiseLite.new()
 var surface_noise: FastNoiseLite = FastNoiseLite.new()
 
 var _chunks: Array[Chunk] = []
-var _chunk_range: Vector3i = Vector3i(5, 5, 5)
+var _chunk_range: Vector3i = Vector3i(10, 5, 10)
 static var max_height: float = 200
 
 # Used for threads
 var _thread_pool: Array = []
+# Anything bigger than 1 causes the game to lag
 var _thread_amount: int = 1
 
 var _generation_queue: Array[Chunk] = []
-var _generated_first: bool = false
 
 func _init() -> void:
 	for i: int in _thread_amount:
@@ -46,11 +46,6 @@ func _ready() -> void:
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(_delta: float) -> void:
-	#if _generated_first == false && !_generation_queue.is_empty():
-	#	_thread.start(_generation_queue.get(0).generate_chunk)
-	#	_generation_queue.remove_at(0)
-	#	_generated_first = true
-	
 	for thread: Thread in _thread_pool:
 		if !thread.is_alive() && !_generation_queue.is_empty():
 			if thread.is_started():
@@ -65,7 +60,6 @@ func _generate_chunks() -> void:
 		for j: int in range(0, _chunk_range.y):
 			for k: int in range(-_chunk_range.z, _chunk_range.z):
 				var chunk: Chunk = Chunk.new(Vector3i(i,j,k), self)
-				chunk.parent = self
 				_chunks.append(chunk)
 	
 	for chunk: Chunk in _chunks:
