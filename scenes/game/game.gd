@@ -13,6 +13,8 @@ func _process(delta: float) -> void:
 	# v = vi + a * t
 	#player.up_direction = player.position.normalized()
 	
-	var velocity: Vector3 = player.velocity + gravity * -player.position.normalized() * delta
-	player.position = player.position + velocity * delta 
+	#var velocity: Vector3 = player.velocity + gravity * -player.position.normalized() * delta
+	player.velocity = player.velocity + gravity * -player.position.normalized() * delta
+	#player.position = player.position + velocity * delta 
+	player.position = player.position + player.velocity * delta 
 	#area_3d.gravity_direction = player.position.normalized()

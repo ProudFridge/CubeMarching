@@ -33,7 +33,7 @@ func _ready() -> void:
 	
 	# Set up noise
 	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
-	noise.frequency = 0.001
+	noise.frequency = 0.0001
 	noise.seed = randi()
 	
 	# Test to generate a surface with no holes
