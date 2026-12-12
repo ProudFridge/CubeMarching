@@ -60,11 +60,14 @@ func _generate_grid() -> void:
 				#y_array.append(noise_value * clampf((parent.max_height - radius) / parent.max_height, 0, 1))
 				#if radius < parent.max_height:
 				
+				var noise_value: float = abs(parent.surface_noise.get_noise_3dv(voxel_position.normalized()))
+				
 				# Spherical terrain generation
-				if radius < 50:
-					y_array.append(1)
-				else:
-					y_array.append(0)
+				y_array.append(1 * clampf((50 - radius) / 50, 0, 1))
+				#if radius < 50:
+				#	y_array.append(1)
+				#else:
+				#	y_array.append(0)
 				
 			x_array.append(y_array)
 		scalar_grid.append(x_array)

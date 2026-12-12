@@ -57,7 +57,7 @@ func _process(_delta: float) -> void:
 
 func _generate_chunks() -> void:
 	for i: int in range(-_chunk_range.x, _chunk_range.x):
-		for j: int in range(0, _chunk_range.y):
+		for j: int in range(-_chunk_range.y, _chunk_range.y):
 			for k: int in range(-_chunk_range.z, _chunk_range.z):
 				var chunk: Chunk = Chunk.new(Vector3i(i,j,k), self)
 				_chunks.append(chunk)
