@@ -62,7 +62,7 @@ shape = SubResource("WorldBoundaryShape3D_2m7xh")
 mesh = SubResource("QuadMesh_2m7xh")
 
 [node name="Player" parent="." unique_id=862626933 instance=ExtResource("1_sul5r")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 200, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 100, 0)
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=2140174033]
 

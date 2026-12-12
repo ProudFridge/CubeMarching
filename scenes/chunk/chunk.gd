@@ -48,13 +48,23 @@ func _generate_grid() -> void:
 		for y: int in chunk_size.y + 1:
 			var y_array: Array[float] = []
 			for z: int in chunk_size.z + 1:
-				var noise_value: float = abs(parent.surface_noise.get_noise_3d(
-					x + chunk_position.x * chunk_size.x,
-					y + chunk_position.y * chunk_size.y, 
-					z + chunk_position.z * chunk_size.z))
+				#var noise_value: float = abs(parent.surface_noise.get_noise_3d(
+				#	x + chunk_position.x * chunk_size.x,
+				#	y + chunk_position.y * chunk_size.y, 
+				#	z + chunk_position.z * chunk_size.z))
+				#
+				#var height: float = chunk_position.y * chunk_size.y + y
+				var voxel_position: Vector3 = Vector3(chunk_position.x * chunk_size.x + x, chunk_position.y * chunk_size.y + y, chunk_position.z * chunk_size.z + z)
+				var radius: float = voxel_position.length()
+				#y_array.append(noise_value * clampf((parent.max_height - height) / parent.max_height, 0, 1))
+				#y_array.append(noise_value * clampf((parent.max_height - radius) / parent.max_height, 0, 1))
+				#if radius < parent.max_height:
 				
-				var height: float = chunk_position.y * chunk_size.y + y
-				y_array.append(noise_value * clampf((max_height - height) / max_height, 0, 1))
+				# Spherical terrain generation
+				if radius < 50:
+					y_array.append(1)
+				else:
+					y_array.append(0)
 				
 			x_array.append(y_array)
 		scalar_grid.append(x_array)

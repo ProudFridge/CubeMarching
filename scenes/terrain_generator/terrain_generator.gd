@@ -9,7 +9,7 @@ var noise: FastNoiseLite = FastNoiseLite.new()
 var surface_noise: FastNoiseLite = FastNoiseLite.new()
 
 var _chunks: Array[Chunk] = []
-var _chunk_range: Vector3i = Vector3i(10, 5, 10)
+var _chunk_range: Vector3i = Vector3i(4, 5, 4)
 static var max_height: float = 200
 
 # Used for threads
@@ -39,7 +39,7 @@ func _ready() -> void:
 	# Test to generate a surface with no holes
 	surface_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
 	#surface_noise.frequency = 0.001
-	surface_noise.frequency = 0.005
+	surface_noise.frequency = 0.01
 	surface_noise.seed = randi()
 	
 	_generate_chunks()
