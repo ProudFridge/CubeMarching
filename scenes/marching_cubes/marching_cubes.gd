@@ -335,39 +335,16 @@ const LOOKUP_TABLE: Array = [
 
 var grid: Array = []
 var iso_value: float = 0.2
-static var color_gradient: Gradient = Gradient.new()
+#static var color_gradient: Gradient = Gradient.new()
 
 # TODO: Remove storing two nosies
 var noise: FastNoiseLite = FastNoiseLite.new()
 var surface_noise: FastNoiseLite = FastNoiseLite.new()
 
-var _chunks: Array[Chunk] = []
 static var max_height: float = 200
 
-func _ready() -> void:
-	# Set up gradient
-	color_gradient.add_point(0, Color.DARK_RED)
-	color_gradient.add_point(0.5, Color.BLUE)
-	color_gradient.add_point(1.0, Color.RED)
-	#color_gradient.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CONSTANT
-	print(color_gradient.sample(0.5))
-	
-	# Set up noise
-	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
-	noise.frequency = 0.001
-	noise.seed = randi()
-	
-	# Test to generate a surface with no holes
-	surface_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
-	#surface_noise.frequency = 0.001
-	surface_noise.frequency = 0.005
-	surface_noise.seed = randi()
-	
-	_generate_chunks()
-
-
 ## Uses the marching cube algorithm to traverse the given [param grid] and instantiates the resulting mesh
-static func marche_cubes(voxel_grid: Array, iso_value: float, chunk_position: Vector3i = Vector3i.ZERO, chunk_size: Vector3i = Vector3i(16,16,16)) -> ArrayMesh:
+static func marche_cubes(voxel_grid: Array, p_iso_value: float, color_gradient: Gradient, chunk_position: Vector3i = Vector3i.ZERO, chunk_size: Vector3i = Vector3i(16,16,16)) -> ArrayMesh:
 	# Marching cubes
 	var st: SurfaceTool = SurfaceTool.new()
 	st.clear()
@@ -377,7 +354,7 @@ static func marche_cubes(voxel_grid: Array, iso_value: float, chunk_position: Ve
 		for j: int in voxel_grid[i].size() - 1:
 			for k: int in voxel_grid[i][j].size() - 1:
 				
-				var mesh_indices: Array = LOOKUP_TABLE[_get_voxel_code(voxel_grid, Vector3i(i,j,k), iso_value)]
+				var mesh_indices: Array = LOOKUP_TABLE[_get_voxel_code(voxel_grid, Vector3i(i,j,k), p_iso_value)]
 				
 				for c: int in range(mesh_indices.size() - 1, -1, -3):
 					var computed_edges: Array[Vector3] = []
@@ -389,7 +366,7 @@ static func marche_cubes(voxel_grid: Array, iso_value: float, chunk_position: Ve
 						var P2: Vector3i = CORNERS[EDGES1[edge_index][1]]
 						var V1: float = voxel_grid[i + P1.x][j + P1.y][k + P1.z]
 						var V2: float = voxel_grid[i + P2.x][j + P2.y][k + P2.z]
-						var intersect: Vector3 = Vector3(P1) + (iso_value - V1) * (Vector3((P2 - P1)) / (V2 - V1))
+						var intersect: Vector3 = Vector3(P1) + (p_iso_value - V1) * (Vector3((P2 - P1)) / (V2 - V1))
 						# TODO: Add option to disable interpolation
 						#var point1: Vector3 = (CORNERS[EDGES1[edge_index1][0]] + CORNERS[EDGES1[edge_index1][1]]) / 2
 						computed_edges.append(intersect)
@@ -450,7 +427,7 @@ func _instantiate_all_combinations() -> void:
 	
 
 ## Returns the 8 bit representation of a voxel configuration at [param voxel_position] in the [param voxel_grid] as an int
-static func _get_voxel_code(voxel_grid: Array, voxel_position: Vector3i, iso_value: float) -> int:
+static func _get_voxel_code(voxel_grid: Array, voxel_position: Vector3i, p_iso_value: float) -> int:
 	var cube_index: int = 0
 
 	var corner_position0: Vector3i = voxel_position + Vector3i(CORNERS[0])
@@ -462,39 +439,13 @@ static func _get_voxel_code(voxel_grid: Array, voxel_position: Vector3i, iso_val
 	var corner_position6: Vector3i = voxel_position + Vector3i(CORNERS[6])
 	var corner_position7: Vector3i = voxel_position + Vector3i(CORNERS[7])
 
-	if voxel_grid[corner_position0.x][corner_position0.y][corner_position0.z] > iso_value: cube_index |= int(pow(2, 0))
-	if voxel_grid[corner_position1.x][corner_position1.y][corner_position1.z] > iso_value: cube_index |= int(pow(2, 1))
-	if voxel_grid[corner_position2.x][corner_position2.y][corner_position2.z] > iso_value: cube_index |= int(pow(2, 2))
-	if voxel_grid[corner_position3.x][corner_position3.y][corner_position3.z] > iso_value: cube_index |= int(pow(2, 3))
-	if voxel_grid[corner_position4.x][corner_position4.y][corner_position4.z] > iso_value: cube_index |= int(pow(2, 4))
-	if voxel_grid[corner_position5.x][corner_position5.y][corner_position5.z] > iso_value: cube_index |= int(pow(2, 5))
-	if voxel_grid[corner_position6.x][corner_position6.y][corner_position6.z] > iso_value: cube_index |= int(pow(2, 6))
-	if voxel_grid[corner_position7.x][corner_position7.y][corner_position7.z] > iso_value: cube_index |= int(pow(2, 7))
+	if voxel_grid[corner_position0.x][corner_position0.y][corner_position0.z] > p_iso_value: cube_index |= int(pow(2, 0))
+	if voxel_grid[corner_position1.x][corner_position1.y][corner_position1.z] > p_iso_value: cube_index |= int(pow(2, 1))
+	if voxel_grid[corner_position2.x][corner_position2.y][corner_position2.z] > p_iso_value: cube_index |= int(pow(2, 2))
+	if voxel_grid[corner_position3.x][corner_position3.y][corner_position3.z] > p_iso_value: cube_index |= int(pow(2, 3))
+	if voxel_grid[corner_position4.x][corner_position4.y][corner_position4.z] > p_iso_value: cube_index |= int(pow(2, 4))
+	if voxel_grid[corner_position5.x][corner_position5.y][corner_position5.z] > p_iso_value: cube_index |= int(pow(2, 5))
+	if voxel_grid[corner_position6.x][corner_position6.y][corner_position6.z] > p_iso_value: cube_index |= int(pow(2, 6))
+	if voxel_grid[corner_position7.x][corner_position7.y][corner_position7.z] > p_iso_value: cube_index |= int(pow(2, 7))
 	
 	return cube_index
-
-
-func _generate_chunks() -> void:
-	for i: int in range(-2, 2):
-		for j: int in range(0, 6):
-			for k: int in range(-2, 2):
-				var chunk: Chunk = Chunk.new(Vector3i(i,j,k))
-				chunk.parent = self
-				_chunks.append(chunk)
-	
-	for chunk: Chunk in _chunks:
-		add_child(chunk)
-
-
-func _input(event: InputEvent) -> void:
-	if event.is_action_pressed("reload_mesh"):
-		for chunk: Chunk in _chunks:
-			chunk.queue_free()
-		_chunks.clear()
-		_generate_chunks.call_deferred()
-		
-		
-		#_clear_static_body()
-		surface_noise.seed = randi()
-		#grid = _populate_grid()
-		#_generate_piece()

@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://bu4rr7cnakojk"]
 
+[ext_resource type="Script" uid="uid://g54di5rveckw" path="res://scenes/game/game.gd" id="1_0sr1o"]
 [ext_resource type="PackedScene" uid="uid://dyvgxajnfdcrd" path="res://scenes/player/player.tscn" id="1_sul5r"]
-[ext_resource type="PackedScene" uid="uid://pjthywco8jwj" path="res://scenes/marching_cubes/marching_cubes.tscn" id="2_7h61r"]
 [ext_resource type="Script" uid="uid://bnatk1fx7tics" path="res://scenes/game/ui/label.gd" id="3_0sr1o"]
 
 [sub_resource type="Environment" id="Environment_2m7xh"]
@@ -44,6 +44,7 @@ size = Vector2(100, 100)
 orientation = 1
 
 [node name="Game" type="Node3D" unique_id=2101025415]
+script = ExtResource("1_0sr1o")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=543548218]
 transform = Transform3D(-0.8660254, -0.43301278, 0.24999999, -0.262831, 0.8195932, 0.50910395, -0.4253468, 0.37518921, -0.82359767, 0, 0, 0)
@@ -62,8 +63,6 @@ mesh = SubResource("QuadMesh_2m7xh")
 
 [node name="Player" parent="." unique_id=862626933 instance=ExtResource("1_sul5r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.31265, 0)
-
-[node name="MarchingCubes" parent="." unique_id=1687235407 instance=ExtResource("2_7h61r")]
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=2140174033]
 
