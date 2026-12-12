@@ -7,22 +7,25 @@ static var color_gradient: Gradient = Gradient.new()
 # TODO: Remove one of the two nosies
 var noise: FastNoiseLite = FastNoiseLite.new()
 var surface_noise: FastNoiseLite = FastNoiseLite.new()
-var generation_type: GENERATION_TYPE = GENERATION_TYPE.FLAT
+var generation_type: GENERATION_TYPE = GENERATION_TYPE.SPHERE
 
 var _chunks: Array[Chunk] = []
 var _chunk_range: Vector3i = Vector3i(4, 5, 4)
 static var max_height: float = 200
 
 # Used for threads
-var _thread_pool: Array = []
+static var _thread_pool: Array = []
 # Anything bigger than 1 causes the game to lag
-var _thread_amount: int = 1
+static var _thread_amount: int = 1
+static var _is_thread_pool_generated: bool = false
 
 var _generation_queue: Array[Chunk] = []
 
 func _init() -> void:
-	for i: int in _thread_amount:
-		_thread_pool.append(Thread.new()) 
+	if !_is_thread_pool_generated:
+		for i: int in _thread_amount:
+			_thread_pool.append(Thread.new()) 
+		_is_thread_pool_generated = true
 
 func _ready() -> void:
 	# Set up gradient
@@ -68,6 +71,7 @@ func _generate_chunks() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	# TODO: Fix terrain regeneration crashing when threads havent stopped generating chunks
 	if event.is_action_pressed("reload_mesh"):
 		for chunk: Chunk in _chunks:
 			chunk.queue_free()

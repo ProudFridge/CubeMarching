@@ -19,7 +19,7 @@ func _physics_process(delta: float) -> void:
 	
 	# Add the gravity.
 	if not is_creative and not is_on_floor():
-		velocity += get_gravity() * global_position.normalized() * delta
+		velocity += get_gravity() * delta
 		
 	# Handle jump and creative mode.
 	if !is_creative:
