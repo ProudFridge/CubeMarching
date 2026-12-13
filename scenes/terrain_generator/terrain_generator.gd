@@ -7,9 +7,10 @@ static var color_gradient: Gradient = Gradient.new()
 # TODO: Remove one of the two nosies
 var noise: FastNoiseLite = FastNoiseLite.new()
 var surface_noise: FastNoiseLite = FastNoiseLite.new()
-static var generation_type: GENERATION_TYPE = GENERATION_TYPE.SPHERE
+static var generation_type: GENERATION_TYPE = GENERATION_TYPE.FLAT
 # When the generation_type is equal to SPHERE, max_height refers to the maximum radius of the sphere
 var max_height: float = 200
+var player: Player
 
 var _chunks: Array[Chunk] = []
 var _chunk_range: Vector3i = Vector3i(4, 5, 4)
@@ -60,7 +61,13 @@ func _process(_delta: float) -> void:
 			
 			# Find chunk closest to the center
 			# Sorts the array so that the chunks closest to the center is the first one
-			_generation_queue.sort_custom(func(a: Chunk, b: Chunk) -> bool: return a.chunk_position.length() < b.chunk_position.length())
+			_generation_queue.sort_custom(
+				func(a: Chunk, b: Chunk) -> bool:
+					var a_distance: float = (Vector3(a.chunk_position * Chunk.chunk_size) + Vector3(Chunk.chunk_size) / 2 - player.global_position).length()
+					var b_distance: float = (Vector3(b.chunk_position * Chunk.chunk_size) + Vector3(Chunk.chunk_size) / 2 - player.global_position).length()
+					#return (Vector3(a.chunk_position * Chunk.chunk_size) + Vector3(Chunk.chunk_size) / 2 - player.global_position).length() < b.chunk_position.length()
+					return a_distance < b_distance
+					)
 				
 			_thread_pool[i].start(_generation_queue.get(0).generate_chunk)
 			_generation_queue.remove_at(0)
@@ -105,6 +112,9 @@ func _input(event: InputEvent) -> void:
 
 # TODO: Fix threads not being done when quitting the game
 #func _exit_tree() -> void:
+#	for i: int in _thread_pool.size():
+#		_thread_pool[i].wait_to_finish()
+#		
 #	if _thread.is_started():
 #		_thread.wait_to_finish()
 #	if _thread1.is_started():
