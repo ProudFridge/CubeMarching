@@ -7,7 +7,7 @@ static var color_gradient: Gradient = Gradient.new()
 # TODO: Remove one of the two nosies
 var noise: FastNoiseLite = FastNoiseLite.new()
 var surface_noise: FastNoiseLite = FastNoiseLite.new()
-static var generation_type: GENERATION_TYPE = GENERATION_TYPE.FLAT
+static var generation_type: GENERATION_TYPE = GENERATION_TYPE.SPHERE
 # When the generation_type is equal to SPHERE, max_height refers to the maximum radius of the sphere
 var max_height: float = 200
 var player: Player
@@ -15,17 +15,17 @@ var player: Player
 var _chunks: Array[Chunk] = []
 var _chunk_range: Vector3i = Vector3i(4, 5, 4)
 
-
 # Used for threads
 static var _thread_pool: Array = []
-
-# Anything bigger than 1 causes the game to lag
 static var _thread_amount: int = 6
 static var _is_thread_pool_generated: bool = false
 
 var _generation_queue: Array[Chunk] = []
 
 func _init() -> void:
+	if OS.get_name() == "Web":
+		_thread_amount = 1
+	
 	if !_is_thread_pool_generated:
 		for i: int in _thread_amount:
 			_thread_pool.append(Thread.new()) 

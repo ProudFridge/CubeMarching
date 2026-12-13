@@ -12,7 +12,7 @@ var is_creative: bool = false
 @onready var ray_cast_3d: RayCast3D = $RayCast3D
 
 func _physics_process(delta: float) -> void:
-	up_direction = global_position.normalized()
+	#up_direction = global_position.normalized()
 	
 	if Input.is_action_pressed("sprint"):
 		current_speed = boost_speed
