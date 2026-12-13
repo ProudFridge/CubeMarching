@@ -7,7 +7,6 @@ static var color_gradient: Gradient = Gradient.new()
 # TODO: Remove one of the two nosies
 var noise: FastNoiseLite = FastNoiseLite.new()
 var surface_noise: FastNoiseLite = FastNoiseLite.new()
-#var generation_type: GENERATION_TYPE = GENERATION_TYPE.FLAT
 static var generation_type: GENERATION_TYPE = GENERATION_TYPE.SPHERE
 # When the generation_type is equal to SPHERE, max_height refers to the maximum radius of the sphere
 var max_height: float = 200
@@ -19,15 +18,8 @@ var _chunk_range: Vector3i = Vector3i(4, 5, 4)
 # Used for threads
 static var _thread_pool: Array = []
 
-# Manually create each thread
-# TODO: figure out a way to automatically create these without performance loss
-static var _thread: Thread = Thread.new()
-static var _thread1: Thread = Thread.new()
-static var _thread2: Thread = Thread.new()
-static var _thread3: Thread = Thread.new()
-
 # Anything bigger than 1 causes the game to lag
-static var _thread_amount: int = 1
+static var _thread_amount: int = 6
 static var _is_thread_pool_generated: bool = false
 
 var _generation_queue: Array[Chunk] = []
@@ -60,73 +52,20 @@ func _ready() -> void:
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(_delta: float) -> void:
-	#for thread: Thread in _thread_pool:
-	#	if !thread.is_alive() && !_generation_queue.is_empty():
-	#		if thread.is_started():
-	#			thread.wait_to_finish()
-	#		thread = Thread.new()
-	#		
-	#		# Find chunk closest to the center
-	#		# Sorts the array so that the chunks closest to the center is the first one
-	#		_generation_queue.sort_custom(func(a: Chunk, b: Chunk) -> bool: return a.chunk_position.length() < b.chunk_position.length())
-	#			
-	#		thread.start(_generation_queue.get(0).generate_chunk)
-	#		_generation_queue.remove_at(0)
-	
-	if !_thread.is_alive() && !_generation_queue.is_empty():
-		if _thread.is_started():
-			_thread.wait_to_finish()
-		_thread = Thread.new()
-		
-		# Find chunk closest to the center
-		# Sorts the array so that the chunks closest to the center is the first one
-		_generation_queue.sort_custom(func(a: Chunk, b: Chunk) -> bool: return a.chunk_position.length() < b.chunk_position.length())
+	for i: int in _thread_pool.size():
+		if !_thread_pool[i].is_alive() && !_generation_queue.is_empty():
+			if _thread_pool[i].is_started():
+				_thread_pool[i].wait_to_finish()
+			_thread_pool[i] = Thread.new()
 			
-		_thread.start(_generation_queue.get(0).generate_chunk)
-		_generation_queue.remove_at(0)
+			# Find chunk closest to the center
+			# Sorts the array so that the chunks closest to the center is the first one
+			_generation_queue.sort_custom(func(a: Chunk, b: Chunk) -> bool: return a.chunk_position.length() < b.chunk_position.length())
+				
+			_thread_pool[i].start(_generation_queue.get(0).generate_chunk)
+			_generation_queue.remove_at(0)
 	
-	if !_thread1.is_alive() && !_generation_queue.is_empty():
-		if _thread1.is_started():
-			_thread1.wait_to_finish()
-		_thread1 = Thread.new()
-		
-		# Find chunk closest to the center
-		# Sorts the array so that the chunks closest to the center is the first one
-		_generation_queue.sort_custom(func(a: Chunk, b: Chunk) -> bool: return a.chunk_position.length() < b.chunk_position.length())
-			
-		_thread1.start(_generation_queue.get(0).generate_chunk)
-		_generation_queue.remove_at(0)
-	
-	if !_thread2.is_alive() && !_generation_queue.is_empty():
-		if _thread2.is_started():
-			_thread2.wait_to_finish()
-		_thread2 = Thread.new()
-		
-		# Find chunk closest to the center
-		# Sorts the array so that the chunks closest to the center is the first one
-		_generation_queue.sort_custom(func(a: Chunk, b: Chunk) -> bool: return a.chunk_position.length() < b.chunk_position.length())
-			
-		_thread2.start(_generation_queue.get(0).generate_chunk)
-		_generation_queue.remove_at(0)
-	
-	if !_thread3.is_alive() && !_generation_queue.is_empty():
-		if _thread3.is_started():
-			_thread3.wait_to_finish()
-		_thread3 = Thread.new()
-		
-		# Find chunk closest to the center
-		# Sorts the array so that the chunks closest to the center is the first one
-		_generation_queue.sort_custom(func(a: Chunk, b: Chunk) -> bool: return a.chunk_position.length() < b.chunk_position.length())
-			
-		_thread3.start(_generation_queue.get(0).generate_chunk)
-		_generation_queue.remove_at(0)
-	
-	if !_thread.is_alive() && !_generation_queue.is_empty():
-		_work_thread(_thread)
-	
-	if !_thread1.is_alive() && !_generation_queue.is_empty():
-		_work_thread(_thread1)
-	
+
 ## Temporary function to use on seperate threads
 func _work_thread(thread: Thread) -> void:
 	if thread.is_started():
@@ -163,6 +102,18 @@ func _input(event: InputEvent) -> void:
 		
 		#_clear_static_body()
 		surface_noise.seed = randi()
+
+# TODO: Fix threads not being done when quitting the game
+#func _exit_tree() -> void:
+#	if _thread.is_started():
+#		_thread.wait_to_finish()
+#	if _thread1.is_started():
+#		_thread1.wait_to_finish()
+#	if _thread2.is_started():
+#		_thread3.wait_to_finish()
+#	if _thread3.is_started():
+#		_thread3.wait_to_finish()
+
 
 # TODO: Maybe move to the Chunk class
 enum GENERATION_TYPE {
