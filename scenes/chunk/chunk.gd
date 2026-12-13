@@ -13,7 +13,7 @@ var static_body: StaticBody3D
 
 var scalar_grid: Array = []
 var chunk_position: Vector3i
-var max_height: int = 100
+static var max_height: int = 100
 
 
 func _init(p_chunk_position: Vector3i, p_parent: TerrainGenerator) -> void:
@@ -33,7 +33,12 @@ func generate_chunk() -> void:
 	static_body = StaticBody3D.new()
 	mesh_instance.material_override = preload("uid://4hla76h7dyli")
 	
-	mesh_instance.mesh = MarchingCubes.marche_cubes(scalar_grid, parent.iso_value, parent.color_gradient, chunk_position, chunk_size)
+	mesh_instance.mesh = MarchingCubes.marche_cubes(scalar_grid, parent.iso_value, parent.color_gradient, TerrainGenerator.generation_type, chunk_position, chunk_size)
+	#var array_mesh: ArrayMesh = mesh_instance.mesh as ArrayMesh
+	#array_mesh.get
+	#for mesh in array_mesh:
+	#	print(mesh)
+	
 	var collision_shape: CollisionShape3D = MarchingCubes.generate_collision_shape(mesh_instance)
 	static_body.add_child(collision_shape)
 	
@@ -57,6 +62,7 @@ func _generate_grid() -> void:
 				elif parent.generation_type == TerrainGenerator.GENERATION_TYPE.SPHERE:
 					var radius: float = voxel_position.length()
 					noise_value = (50 - radius) / 50 + parent.surface_noise.get_noise_3dv(voxel_position)
+					#noise_value = (max_height - radius) / max_height + parent.surface_noise.get_noise_3dv(voxel_position)
 					
 				y_array.append(noise_value)
 				

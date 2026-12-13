@@ -344,7 +344,7 @@ var surface_noise: FastNoiseLite = FastNoiseLite.new()
 static var max_height: float = 200
 
 ## Uses the marching cube algorithm to traverse the given [param grid] and instantiates the resulting mesh
-static func marche_cubes(voxel_grid: Array, p_iso_value: float, color_gradient: Gradient, chunk_position: Vector3i = Vector3i.ZERO, chunk_size: Vector3i = Vector3i(16,16,16)) -> ArrayMesh:
+static func marche_cubes(voxel_grid: Array, p_iso_value: float, color_gradient: Gradient, generation_type: TerrainGenerator.GENERATION_TYPE,chunk_position: Vector3i = Vector3i.ZERO, chunk_size: Vector3i = Vector3i(16,16,16)) -> ArrayMesh:
 	# Marching cubes
 	var st: SurfaceTool = SurfaceTool.new()
 	st.clear()
@@ -379,7 +379,11 @@ static func marche_cubes(voxel_grid: Array, p_iso_value: float, color_gradient: 
 						#st.set_color(Color.from_hsv(vertex_position.y, 1, 1))
 						# Set the color of each vertex from a gradient
 						# TODO: Set the color of the entire triangle mesh from the position of the center of the mesh
-						st.set_color(color_gradient.sample(vertex_position.y / max_height))
+						# TODO: Try and modify the color of the meshes after it has been created and remove static variables used everywhere
+						if generation_type == TerrainGenerator.GENERATION_TYPE.FLAT:
+							st.set_color(color_gradient.sample(vertex_position.y / max_height))
+						elif generation_type == TerrainGenerator.GENERATION_TYPE.SPHERE:
+							st.set_color(color_gradient.sample(vertex_position.length() / Chunk.max_height))
 						
 						st.set_normal(normal)
 						st.set_uv(Vector2(1, 1))

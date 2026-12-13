@@ -57,6 +57,7 @@ transform = Transform3D(-0.8660254, -0.43301278, 0.24999999, -0.262831, 0.819593
 environment = SubResource("Environment_2m7xh")
 
 [node name="Floor" type="StaticBody3D" parent="." unique_id=1361906616]
+visible = false
 physics_material_override = SubResource("PhysicsMaterial_2m7xh")
 
 [node name="FloorCollisionShape" type="CollisionShape3D" parent="Floor" unique_id=1249102025]

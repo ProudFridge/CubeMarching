@@ -7,21 +7,24 @@ static var color_gradient: Gradient = Gradient.new()
 # TODO: Remove one of the two nosies
 var noise: FastNoiseLite = FastNoiseLite.new()
 var surface_noise: FastNoiseLite = FastNoiseLite.new()
-var generation_type: GENERATION_TYPE = GENERATION_TYPE.FLAT
+#var generation_type: GENERATION_TYPE = GENERATION_TYPE.FLAT
+static var generation_type: GENERATION_TYPE = GENERATION_TYPE.SPHERE
+# When the generation_type is equal to SPHERE, max_height refers to the maximum radius of the sphere
+var max_height: float = 200
 
 var _chunks: Array[Chunk] = []
 var _chunk_range: Vector3i = Vector3i(4, 5, 4)
-static var max_height: float = 200
+
 
 # Used for threads
 static var _thread_pool: Array = []
 
+# Manually create each thread
+# TODO: figure out a way to automatically create these without performance loss
 static var _thread: Thread = Thread.new()
 static var _thread1: Thread = Thread.new()
 static var _thread2: Thread = Thread.new()
 static var _thread3: Thread = Thread.new()
-
-
 
 # Anything bigger than 1 causes the game to lag
 static var _thread_amount: int = 1
@@ -161,6 +164,7 @@ func _input(event: InputEvent) -> void:
 		#_clear_static_body()
 		surface_noise.seed = randi()
 
+# TODO: Maybe move to the Chunk class
 enum GENERATION_TYPE {
 	FLAT,
 	SPHERE
