@@ -7,7 +7,7 @@ static var color_gradient: Gradient = Gradient.new()
 # TODO: Remove one of the two nosies
 var noise: FastNoiseLite = FastNoiseLite.new()
 var surface_noise: FastNoiseLite = FastNoiseLite.new()
-var generation_type: GENERATION_TYPE = GENERATION_TYPE.SPHERE
+var generation_type: GENERATION_TYPE = GENERATION_TYPE.FLAT
 
 var _chunks: Array[Chunk] = []
 var _chunk_range: Vector3i = Vector3i(4, 5, 4)
@@ -54,6 +54,10 @@ func _process(_delta: float) -> void:
 			if thread.is_started():
 				thread.wait_to_finish()
 			thread = Thread.new()
+			# Find chunk closest to the center
+			_generation_queue.sort_custom(func(a: Chunk, b: Chunk) -> bool: return a.chunk_position.length() < b.chunk_position.length())
+			#for chunk: Chunk in _generation_queue:
+				
 			thread.start(_generation_queue.get(0).generate_chunk)
 			_generation_queue.remove_at(0)
 
