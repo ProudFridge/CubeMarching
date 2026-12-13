@@ -15,6 +15,14 @@ static var max_height: float = 200
 
 # Used for threads
 static var _thread_pool: Array = []
+
+static var _thread: Thread = Thread.new()
+static var _thread1: Thread = Thread.new()
+static var _thread2: Thread = Thread.new()
+static var _thread3: Thread = Thread.new()
+
+
+
 # Anything bigger than 1 causes the game to lag
 static var _thread_amount: int = 1
 static var _is_thread_pool_generated: bool = false
@@ -49,19 +57,87 @@ func _ready() -> void:
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(_delta: float) -> void:
-	for thread: Thread in _thread_pool:
-		if !thread.is_alive() && !_generation_queue.is_empty():
-			if thread.is_started():
-				thread.wait_to_finish()
-			thread = Thread.new()
-			# Find chunk closest to the center
-			_generation_queue.sort_custom(func(a: Chunk, b: Chunk) -> bool: return a.chunk_position.length() < b.chunk_position.length())
-			#for chunk: Chunk in _generation_queue:
-				
-			thread.start(_generation_queue.get(0).generate_chunk)
-			_generation_queue.remove_at(0)
-
-
+	#for thread: Thread in _thread_pool:
+	#	if !thread.is_alive() && !_generation_queue.is_empty():
+	#		if thread.is_started():
+	#			thread.wait_to_finish()
+	#		thread = Thread.new()
+	#		
+	#		# Find chunk closest to the center
+	#		# Sorts the array so that the chunks closest to the center is the first one
+	#		_generation_queue.sort_custom(func(a: Chunk, b: Chunk) -> bool: return a.chunk_position.length() < b.chunk_position.length())
+	#			
+	#		thread.start(_generation_queue.get(0).generate_chunk)
+	#		_generation_queue.remove_at(0)
+	
+	if !_thread.is_alive() && !_generation_queue.is_empty():
+		if _thread.is_started():
+			_thread.wait_to_finish()
+		_thread = Thread.new()
+		
+		# Find chunk closest to the center
+		# Sorts the array so that the chunks closest to the center is the first one
+		_generation_queue.sort_custom(func(a: Chunk, b: Chunk) -> bool: return a.chunk_position.length() < b.chunk_position.length())
+			
+		_thread.start(_generation_queue.get(0).generate_chunk)
+		_generation_queue.remove_at(0)
+	
+	if !_thread1.is_alive() && !_generation_queue.is_empty():
+		if _thread1.is_started():
+			_thread1.wait_to_finish()
+		_thread1 = Thread.new()
+		
+		# Find chunk closest to the center
+		# Sorts the array so that the chunks closest to the center is the first one
+		_generation_queue.sort_custom(func(a: Chunk, b: Chunk) -> bool: return a.chunk_position.length() < b.chunk_position.length())
+			
+		_thread1.start(_generation_queue.get(0).generate_chunk)
+		_generation_queue.remove_at(0)
+	
+	if !_thread2.is_alive() && !_generation_queue.is_empty():
+		if _thread2.is_started():
+			_thread2.wait_to_finish()
+		_thread2 = Thread.new()
+		
+		# Find chunk closest to the center
+		# Sorts the array so that the chunks closest to the center is the first one
+		_generation_queue.sort_custom(func(a: Chunk, b: Chunk) -> bool: return a.chunk_position.length() < b.chunk_position.length())
+			
+		_thread2.start(_generation_queue.get(0).generate_chunk)
+		_generation_queue.remove_at(0)
+	
+	if !_thread3.is_alive() && !_generation_queue.is_empty():
+		if _thread3.is_started():
+			_thread3.wait_to_finish()
+		_thread3 = Thread.new()
+		
+		# Find chunk closest to the center
+		# Sorts the array so that the chunks closest to the center is the first one
+		_generation_queue.sort_custom(func(a: Chunk, b: Chunk) -> bool: return a.chunk_position.length() < b.chunk_position.length())
+			
+		_thread3.start(_generation_queue.get(0).generate_chunk)
+		_generation_queue.remove_at(0)
+	
+	if !_thread.is_alive() && !_generation_queue.is_empty():
+		_work_thread(_thread)
+	
+	if !_thread1.is_alive() && !_generation_queue.is_empty():
+		_work_thread(_thread1)
+	
+## Temporary function to use on seperate threads
+func _work_thread(thread: Thread) -> void:
+	if thread.is_started():
+		thread.wait_to_finish()
+	thread = Thread.new()
+	
+	# Find chunk closest to the center
+	# Sorts the array so that the chunks closest to the center is the first one
+	_generation_queue.sort_custom(func(a: Chunk, b: Chunk) -> bool: return a.chunk_position.length() < b.chunk_position.length())
+		
+	thread.start(_generation_queue.get(0).generate_chunk)
+	_generation_queue.remove_at(0)
+	
+	
 func _generate_chunks() -> void:
 	for i: int in range(-_chunk_range.x, _chunk_range.x):
 		for j: int in range(-_chunk_range.y, _chunk_range.y):

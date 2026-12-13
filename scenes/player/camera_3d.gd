@@ -30,6 +30,8 @@ func _input(event: InputEvent) -> void:
 		player.transform.basis = Basis()
 		
 		# Rotate in y then in x
+		#rotate(Vector3(0, 1, 0), rotation_x)
+		#rotate(Vector3(1, 0, 0), rotation_y)
 		player.rotate_object_local(Vector3(0, 1, 0), rotation_x)
 		player.rotate_object_local(Vector3(1, 0, 0), rotation_y)
 	

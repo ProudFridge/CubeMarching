@@ -1,0 +1,28 @@
+[gd_scene format=3 uid="uid://dm7ybl7ruvp0y"]
+
+[ext_resource type="Script" uid="uid://c72i55874bk1" path="res://scenes/test/ball/ball.gd" id="1_rxr7t"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_h0uhf"]
+radius = 5.0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lvxji"]
+emission_enabled = true
+emission = Color(1, 1, 1, 1)
+emission_energy_multiplier = 16.0
+
+[sub_resource type="SphereMesh" id="SphereMesh_ecy18"]
+material = SubResource("StandardMaterial3D_lvxji")
+radius = 5.0
+height = 10.0
+
+[node name="Ball" type="RigidBody3D" unique_id=1342800472]
+script = ExtResource("1_rxr7t")
+radius = 1.0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1396779937]
+shape = SubResource("SphereShape3D_h0uhf")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=293889709]
+mesh = SubResource("SphereMesh_ecy18")
+
+[node name="OmniLight3D" type="OmniLight3D" parent="." unique_id=278976827]

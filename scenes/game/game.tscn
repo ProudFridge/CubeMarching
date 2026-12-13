@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://g54di5rveckw" path="res://scenes/game/game.gd" id="1_0sr1o"]
 [ext_resource type="PackedScene" uid="uid://dyvgxajnfdcrd" path="res://scenes/player/player.tscn" id="1_sul5r"]
 [ext_resource type="Script" uid="uid://bnatk1fx7tics" path="res://scenes/game/ui/label.gd" id="3_0sr1o"]
+[ext_resource type="PackedScene" uid="uid://dm7ybl7ruvp0y" path="res://scenes/test/ball/ball.tscn" id="4_kelw5"]
 
 [sub_resource type="Environment" id="Environment_2m7xh"]
 background_color = Color(0.59012794, 0.787789, 0.84632766, 1)
@@ -44,7 +45,7 @@ size = Vector2(100, 100)
 orientation = 1
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_h0uhf"]
-radius = 100.0
+radius = 1000.0
 
 [node name="Game" type="Node3D" unique_id=2101025415]
 script = ExtResource("1_0sr1o")
@@ -85,3 +86,9 @@ gravity_point_unit_distance = 100.0
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Area3D" unique_id=947722233]
 shape = SubResource("SphereShape3D_h0uhf")
+
+[node name="Ball" parent="." unique_id=1342800472 instance=ExtResource("4_kelw5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 230.61784, 0)
+
+[node name="Ball2" parent="." unique_id=136079236 instance=ExtResource("4_kelw5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -149.19426, 0, 0)
