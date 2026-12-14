@@ -7,13 +7,14 @@ static var color_gradient: Gradient = Gradient.new()
 # TODO: Remove one of the two nosies
 var noise: FastNoiseLite = FastNoiseLite.new()
 var surface_noise: FastNoiseLite = FastNoiseLite.new()
-static var generation_type: GENERATION_TYPE = GENERATION_TYPE.SPHERE
+var generation_type: GENERATION_TYPE = GENERATION_TYPE.SPHERE
+
 # When the generation_type is equal to SPHERE, max_height refers to the maximum radius of the sphere
-var max_height: float = 200
+var max_height: float = 50
 var player: Player
 
 var _chunks: Array[Chunk] = []
-var _chunk_range: Vector3i = Vector3i(4, 5, 4)
+var _chunk_range: Vector3i = Vector3i(4, 8, 4)
 
 # Used for threads
 static var _thread_pool: Array = []
@@ -33,9 +34,14 @@ func _init() -> void:
 
 func _ready() -> void:
 	# Set up gradient
-	color_gradient.add_point(0, Color.DARK_RED)
-	color_gradient.add_point(0.5, Color.BLUE)
-	color_gradient.add_point(1.0, Color.RED)
+	#color_gradient.add_point(0, Color.DARK_RED)
+	#color_gradient.add_point(0.5, Color.BLUE)
+	#color_gradient.add_point(1.0, Color.RED)
+	
+	color_gradient.add_point(0, Color.BLACK)
+	color_gradient.add_point(0.25, Color.SADDLE_BROWN)
+	color_gradient.add_point(0.60, Color.GREEN)
+	color_gradient.add_point(0.75, Color.DIM_GRAY)
 	#color_gradient.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CONSTANT
 	
 	# Set up noise
@@ -109,6 +115,9 @@ func _input(event: InputEvent) -> void:
 		
 		#_clear_static_body()
 		surface_noise.seed = randi()
+
+func add_chunk_to_queue(chunk: Chunk) -> void:
+	_generation_queue.append(chunk)
 
 # TODO: Fix threads not being done when quitting the game
 #func _exit_tree() -> void:

@@ -341,10 +341,9 @@ var iso_value: float = 0.2
 var noise: FastNoiseLite = FastNoiseLite.new()
 var surface_noise: FastNoiseLite = FastNoiseLite.new()
 
-static var max_height: float = 200
-
 ## Uses the marching cube algorithm to traverse the given [param grid] and instantiates the resulting mesh
-static func marche_cubes(voxel_grid: Array, p_iso_value: float, color_gradient: Gradient, generation_type: TerrainGenerator.GENERATION_TYPE,chunk_position: Vector3i = Vector3i.ZERO, chunk_size: Vector3i = Vector3i(16,16,16)) -> ArrayMesh:
+static func marche_cubes(chunk: Chunk, p_iso_value: float, terrain_generator: TerrainGenerator) -> ArrayMesh:
+	var voxel_grid: Array = chunk.scalar_grid
 	# Marching cubes
 	var st: SurfaceTool = SurfaceTool.new()
 	st.clear()
@@ -375,15 +374,15 @@ static func marche_cubes(voxel_grid: Array, p_iso_value: float, color_gradient: 
 					
 					for e: int in 3:
 						#st.set_color(Color.from_hsv(randf_range(0, 1), 1, 1))
-						var vertex_position: Vector3 = computed_edges[e] + Vector3(i,j,k) + Vector3(chunk_position) * Vector3(chunk_size)
+						var vertex_position: Vector3 = computed_edges[e] + Vector3(i,j,k) + Vector3(chunk.chunk_position) * Vector3(chunk.chunk_size)
 						#st.set_color(Color.from_hsv(vertex_position.y, 1, 1))
 						# Set the color of each vertex from a gradient
 						# TODO: Set the color of the entire triangle mesh from the position of the center of the mesh
 						# TODO: Try and modify the color of the meshes after it has been created and remove static variables used everywhere
-						if generation_type == TerrainGenerator.GENERATION_TYPE.FLAT:
-							st.set_color(color_gradient.sample(vertex_position.y / max_height))
-						elif generation_type == TerrainGenerator.GENERATION_TYPE.SPHERE:
-							st.set_color(color_gradient.sample(vertex_position.length() / Chunk.max_height))
+						if terrain_generator.generation_type == TerrainGenerator.GENERATION_TYPE.FLAT:
+							st.set_color(terrain_generator.color_gradient.sample(vertex_position.y / terrain_generator.max_height))
+						elif terrain_generator.generation_type == TerrainGenerator.GENERATION_TYPE.SPHERE:
+							st.set_color(terrain_generator.color_gradient.sample(vertex_position.length() / 200))
 						
 						st.set_normal(normal)
 						st.set_uv(Vector2(1, 1))

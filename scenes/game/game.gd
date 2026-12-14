@@ -8,8 +8,8 @@ var terrain_generator: TerrainGenerator = TerrainGenerator.new()
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	player.global_position.x = 200
 	
+		
 	terrain_generator.player = player
 	#terrain_generator1.player = player
 	
