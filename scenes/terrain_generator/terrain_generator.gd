@@ -4,8 +4,6 @@ class_name TerrainGenerator
 var iso_value: float = 0.2
 static var color_gradient: Gradient = Gradient.new()
 
-# TODO: Remove one of the two nosies
-var noise: FastNoiseLite = FastNoiseLite.new()
 var surface_noise: FastNoiseLite = FastNoiseLite.new()
 var generation_type: GENERATION_TYPE = GENERATION_TYPE.SPHERE
 
@@ -34,20 +32,11 @@ func _init() -> void:
 
 func _ready() -> void:
 	# Set up gradient
-	#color_gradient.add_point(0, Color.DARK_RED)
-	#color_gradient.add_point(0.5, Color.BLUE)
-	#color_gradient.add_point(1.0, Color.RED)
-	
 	color_gradient.add_point(0, Color.BLACK)
 	color_gradient.add_point(0.25, Color.SADDLE_BROWN)
 	color_gradient.add_point(0.60, Color.GREEN)
 	color_gradient.add_point(0.75, Color.DIM_GRAY)
 	#color_gradient.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CONSTANT
-	
-	# Set up noise
-	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
-	noise.frequency = 0.0001
-	noise.seed = randi()
 	
 	# Test to generate a surface with no holes
 	surface_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH

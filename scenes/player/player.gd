@@ -65,12 +65,11 @@ func _physics_process(delta: float) -> void:
 		velocity.x = move_toward(velocity.x, 0, current_speed)
 		velocity.z = move_toward(velocity.z, 0, current_speed)
 	
+	# Enable particles
 	if is_on_floor() and direction:
 		gpu_particles_3d.emitting = true
 	else:
 		gpu_particles_3d.emitting = false
-	
-	
 	
 	move_and_slide()
 	
