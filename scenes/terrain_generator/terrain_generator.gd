@@ -14,7 +14,7 @@ var max_height: float = 50
 var player: Player
 
 var _chunks: Array[Chunk] = []
-var _chunk_range: Vector3i = Vector3i(4, 8, 4)
+var _chunk_range: Vector3i = Vector3i(2, 2, 2)
 
 # Used for threads
 static var _thread_pool: Array = []
@@ -107,8 +107,14 @@ func _generate_chunks() -> void:
 func _input(event: InputEvent) -> void:
 	# TODO: Fix terrain regeneration crashing when threads havent stopped generating chunks
 	if event.is_action_pressed("reload_mesh"):
+		for thread: Thread in _thread_pool:
+			if thread.is_alive():
+				push_warning("Chunk generation is still ongoing")
+				return
+				
 		for chunk: Chunk in _chunks:
 			chunk.queue_free()
+		
 		_chunks.clear()
 		_generate_chunks.call_deferred()
 		

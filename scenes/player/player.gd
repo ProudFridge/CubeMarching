@@ -32,11 +32,6 @@ func _physics_process(delta: float) -> void:
 	#if Input.is_action_pressed("jump") and is_on_floor():
 	#	velocity = JUMP_VELOCITY * up_direction
 	#
-	#if is_on_floor():
-	#	gpu_particles_3d.emitting = true
-	#else:
-	#	gpu_particles_3d.emitting = false
-	#
 	
 	if not is_creative and not is_on_floor():
 		velocity += get_gravity() * delta
@@ -69,7 +64,14 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.x = move_toward(velocity.x, 0, current_speed)
 		velocity.z = move_toward(velocity.z, 0, current_speed)
-
+	
+	if is_on_floor() and direction:
+		gpu_particles_3d.emitting = true
+	else:
+		gpu_particles_3d.emitting = false
+	
+	
+	
 	move_and_slide()
 	
 
