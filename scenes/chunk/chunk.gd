@@ -60,8 +60,9 @@ func _generate_grid() -> void:
 				if parent.generation_type == TerrainGenerator.GENERATION_TYPE.FLAT:
 					noise_value = (parent.max_height - voxel_position.y) / parent.max_height + parent.surface_noise.get_noise_3d(voxel_position.x, 0, voxel_position.z)
 				elif parent.generation_type == TerrainGenerator.GENERATION_TYPE.SPHERE:
-					var radius: float = max(voxel_position.length(), 20)
-					noise_value = (parent.max_height - radius) / parent.max_height + parent.surface_noise.get_noise_3dv(voxel_position)
+					var radius: float = voxel_position.length()
+					noise_value = clampf((parent.max_height - radius) / parent.max_height, -1, 1) + parent.surface_noise.get_noise_3dv(voxel_position)
+					#noise_value = ((parent.max_height - radius) + parent.surface_noise.get_noise_3dv(voxel_position.normalized()))/ parent.max_height
 					
 					#noise_value = (max_height - radius) / max_height + parent.surface_noise.get_noise_3dv(voxel_position)
 					

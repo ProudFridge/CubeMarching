@@ -12,7 +12,7 @@ var max_height: float = 50
 var player: Player
 
 var _chunks: Array[Chunk] = []
-var _chunk_range: Vector3i = Vector3i(2, 2, 2)
+var _chunk_range: Vector3i = Vector3i(8, 2, 8)
 
 # Used for threads
 static var _thread_pool: Array = []
@@ -39,7 +39,14 @@ func _ready() -> void:
 	#color_gradient.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CONSTANT
 	
 	# Test to generate a surface with no holes
-	surface_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	if generation_type == GENERATION_TYPE.FLAT:
+		surface_noise.noise_type = FastNoiseLite.TYPE_CELLULAR
+		surface_noise.fractal_octaves = 5
+		surface_noise.fractal_lacunarity = 2
+	elif generation_type == GENERATION_TYPE.SPHERE:
+		surface_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+		surface_noise.fractal_octaves = 5
+		
 	#surface_noise.frequency = 0.001
 	surface_noise.frequency = 0.01
 	surface_noise.seed = randi()
