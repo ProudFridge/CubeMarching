@@ -28,6 +28,7 @@ func _input(event: InputEvent) -> void:
 		
 		# Reset rotation
 		player.transform.basis = Basis()
+		#transform.basis = Basis()
 		
 		# Rotate in y then in x
 		#rotate(Vector3(0, 1, 0), rotation_x)

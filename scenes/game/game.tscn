@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://dyvgxajnfdcrd" path="res://scenes/player/player.tscn" id="1_sul5r"]
 [ext_resource type="Script" uid="uid://bnatk1fx7tics" path="res://scenes/game/ui/label.gd" id="3_0sr1o"]
 [ext_resource type="PackedScene" uid="uid://dm7ybl7ruvp0y" path="res://scenes/test/ball/ball.tscn" id="4_kelw5"]
+[ext_resource type="Script" uid="uid://djwq6jqc5lw3q" path="res://scenes/game/info_panel_container.gd" id="5_lfrn8"]
 
 [sub_resource type="Environment" id="Environment_2m7xh"]
 background_color = Color(0.59012794, 0.787789, 0.84632766, 1)
@@ -69,17 +70,6 @@ mesh = SubResource("QuadMesh_2m7xh")
 [node name="Player" parent="." unique_id=862626933 instance=ExtResource("1_sul5r")]
 transform = Transform3D(0.23785064, 0.8275636, 0.5084934, -0.35063475, 0.561372, -0.7496111, -0.9058048, 0, 0.42369524, -140.84543, 100, 0)
 
-[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=2140174033]
-
-[node name="VBoxContainer" type="VBoxContainer" parent="CanvasLayer" unique_id=1087257440]
-offset_right = 40.0
-offset_bottom = 40.0
-
-[node name="Label" type="Label" parent="CanvasLayer/VBoxContainer" unique_id=560151061 node_paths=PackedStringArray("player")]
-layout_mode = 2
-script = ExtResource("3_0sr1o")
-player = NodePath("../../../Player")
-
 [node name="Area3D" type="Area3D" parent="." unique_id=792184715]
 gravity_space_override = 3
 gravity_point = true
@@ -93,3 +83,28 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 230.61784, 0)
 
 [node name="Ball2" parent="." unique_id=136079236 instance=ExtResource("4_kelw5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -149.19426, 0, 0)
+
+[node name="Coordinates" type="CanvasLayer" parent="." unique_id=2140174033]
+
+[node name="InfoPanel" type="CanvasLayer" parent="." unique_id=364886535]
+
+[node name="PanelContainer" type="PanelContainer" parent="InfoPanel" unique_id=1150628939]
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="VBoxContainer" type="VBoxContainer" parent="InfoPanel/PanelContainer" unique_id=1087257440]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="InfoPanel/PanelContainer/VBoxContainer" unique_id=560151061 node_paths=PackedStringArray("player")]
+layout_mode = 2
+script = ExtResource("3_0sr1o")
+player = NodePath("../../../../Player")
+
+[node name="InfoPanelContainer" type="PanelContainer" parent="InfoPanel/PanelContainer/VBoxContainer" unique_id=9430951]
+layout_mode = 2
+script = ExtResource("5_lfrn8")
+
+[node name="RichTextLabel" type="RichTextLabel" parent="InfoPanel/PanelContainer/VBoxContainer/InfoPanelContainer" unique_id=225366496]
+layout_mode = 2
+fit_content = true
+autowrap_mode = 0
