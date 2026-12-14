@@ -26,6 +26,7 @@ func _input(event: InputEvent) -> void:
 		
 		rotation_y = clamp(rotation_y, -deg_to_rad(70), deg_to_rad(70))
 		
+		
 		# Reset rotation
 		player.transform.basis = Basis()
 		#transform.basis = Basis()
