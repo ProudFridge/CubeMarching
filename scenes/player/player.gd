@@ -15,7 +15,7 @@ var is_creative: bool = false
 
 func _physics_process(delta: float) -> void:
 	#up_direction = global_position.normalized()
-	up_direction = Vector3.UP
+	#up_direction = Vector3.UP
 	#look_at(up_direction)
 	
 	if Input.is_action_pressed("sprint"):

@@ -1,8 +1,6 @@
-extends PanelContainer
+extends RichTextLabel
 
-@onready var rich_text_label: RichTextLabel = $RichTextLabel
-
-var text: Array[String] = [
+var added_text: Array[String] = [
 	"W/A/S/D: Move around",
 	"Space: Jump",
 	"E: Toggle the flashlight",
@@ -15,14 +13,7 @@ var text: Array[String] = [
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	var compiled_text: String = text[0]
-	for i: int in range(1, text.size()):
-		compiled_text += "\n" + text[i]
-	rich_text_label.text = compiled_text
-	
-	
-	pass # Replace with function body.
-
-func _input(event: InputEvent) -> void:
-	if event.is_action_pressed("hide_info_panel"):
-		visible = !visible
+	var compiled_text: String = added_text[0]
+	for i: int in range(1, added_text.size()):
+		compiled_text += "\n" + added_text[i]
+	text = compiled_text

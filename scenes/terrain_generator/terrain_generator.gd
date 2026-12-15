@@ -54,10 +54,14 @@ func _ready() -> void:
 func apply_noise_settings() -> void:
 	# Test to generate a surface with no holes
 	if generation_type == GENERATION_TYPE.FLAT:
+		_chunk_range = Vector3i(8, 2, 8)
+		
 		surface_noise.noise_type = FastNoiseLite.TYPE_CELLULAR
 		surface_noise.fractal_octaves = 5
 		surface_noise.fractal_lacunarity = 2
 	elif generation_type == GENERATION_TYPE.SPHERE:
+		_chunk_range = Vector3i(3, 3, 3)
+		
 		surface_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
 		surface_noise.fractal_octaves = 5
 
