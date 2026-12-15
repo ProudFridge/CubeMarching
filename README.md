@@ -5,6 +5,7 @@ The game currently has two types of terrain: FLAT and SPHERE. Flat terrain is ge
 
 ### How to run
 - You can play the game by playing the web version on its [itch page](https://proudfridge.itch.io/marching-cubes) or by downloading the executable from or from the releases page on GitHub or on itch.
+- I recommend downloading the executables since the web version's chunk generation is limited to 1 thread.
 
 ### Controls
 - W/A/S/D: Move forward/left/backward/right
