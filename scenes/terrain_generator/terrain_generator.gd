@@ -74,7 +74,7 @@ func _process(_delta: float) -> void:
 			_thread_pool[i] = Thread.new()
 			
 			# Find chunk closest to the center
-			# Sorts the array so that the chunks closest to the center is the first one
+			# Sorts the array so that the chunks closest to the center is the first one to be generated
 			_generation_queue.sort_custom(
 				func(a: Chunk, b: Chunk) -> bool:
 					var a_distance: float = (Vector3(a.chunk_position * Chunk.chunk_size) + Vector3(Chunk.chunk_size) / 2 - player.global_position).length()
@@ -121,7 +121,6 @@ static func are_threads_alive() -> bool:
 
 
 func _input(event: InputEvent) -> void:
-	# TODO: Fix terrain regeneration crashing when threads havent stopped generating chunks
 	if event.is_action_pressed("reload_mesh"):
 		if are_threads_alive():
 			push_warning("Chunk generation is still ongoing")
@@ -132,8 +131,6 @@ func _input(event: InputEvent) -> void:
 			_chunks.clear()
 			_generate_chunks.call_deferred()
 		
-		
-			#_clear_static_body()
 			surface_noise.seed = randi()
 
 func add_chunk_to_queue(chunk: Chunk) -> void:

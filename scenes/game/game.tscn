@@ -8,8 +8,24 @@
 [ext_resource type="Script" uid="uid://c7xe18idvcmim" path="res://scenes/game/generation_type_label.gd" id="6_5i0tg"]
 [ext_resource type="Script" uid="uid://dlyji6r1jr4km" path="res://scenes/game/chunk_generation_label.gd" id="7_bdhmt"]
 
+[sub_resource type="Gradient" id="Gradient_bdhmt"]
+offsets = PackedFloat32Array(0, 0.32352942, 1)
+colors = PackedColorArray(0.041000005, 0.08918333, 0.1, 1, 0.16319999, 0.18959996, 0.48, 1, 0.32528973, 0.8595811, 0.99999994, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_2a8rs"]
+gradient = SubResource("Gradient_bdhmt")
+fill_to = Vector2(0, 1)
+
+[sub_resource type="PanoramaSkyMaterial" id="PanoramaSkyMaterial_87uf6"]
+panorama = SubResource("GradientTexture2D_2a8rs")
+
+[sub_resource type="Sky" id="Sky_87uf6"]
+sky_material = SubResource("PanoramaSkyMaterial_87uf6")
+
 [sub_resource type="Environment" id="Environment_2m7xh"]
+background_mode = 2
 background_color = Color(0.59012794, 0.787789, 0.84632766, 1)
+sky = SubResource("Sky_87uf6")
 ambient_light_color = Color(1, 1, 1, 1)
 ambient_light_energy = 16.0
 glow_intensity = 0.0

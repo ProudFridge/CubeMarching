@@ -23,5 +23,4 @@ func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("next_generation_type") && !TerrainGenerator.are_threads_alive():
 		terrain_type = ((terrain_type + 1) % TerrainGenerator.GENERATION_TYPE.size()) as TerrainGenerator.GENERATION_TYPE
 		terrain_generator.generation_type = terrain_type
-		print(TerrainGenerator.GENERATION_TYPE.find_key(terrain_type))
 		generation_type_changed.emit()
