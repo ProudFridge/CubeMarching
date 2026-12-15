@@ -129,6 +129,15 @@ func _input(event: InputEvent) -> void:
 func add_chunk_to_queue(chunk: Chunk) -> void:
 	_generation_queue.append(chunk)
 
+
+## Returns the current amount of ungenerated chunks
+func get_ungenerated_chunk_count() -> int:
+	var count: int = 0
+	for chunk: Chunk in _chunks:
+		if !chunk.is_generated:
+			count += 1
+	return count
+
 # TODO: Fix threads not being done when quitting the game
 #func _exit_tree() -> void:
 #	for i: int in _thread_pool.size():

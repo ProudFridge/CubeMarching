@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://dm7ybl7ruvp0y" path="res://scenes/test/ball/ball.tscn" id="4_kelw5"]
 [ext_resource type="Script" uid="uid://djwq6jqc5lw3q" path="res://scenes/game/info_panel_container.gd" id="5_lfrn8"]
 [ext_resource type="Script" uid="uid://c7xe18idvcmim" path="res://scenes/game/generation_type_label.gd" id="6_5i0tg"]
+[ext_resource type="Script" uid="uid://dlyji6r1jr4km" path="res://scenes/game/chunk_generation_label.gd" id="7_bdhmt"]
 
 [sub_resource type="Environment" id="Environment_2m7xh"]
 background_color = Color(0.59012794, 0.787789, 0.84632766, 1)
@@ -113,4 +114,12 @@ layout_mode = 2
 size_flags_vertical = 3
 fit_content = true
 script = ExtResource("6_5i0tg")
+game = NodePath("../../../..")
+
+[node name="ChunkGenerationLabel" type="RichTextLabel" parent="InfoPanel/PanelContainer/VBoxContainer" unique_id=1317397321 node_paths=PackedStringArray("game")]
+layout_mode = 2
+size_flags_vertical = 3
+text = "dddd"
+fit_content = true
+script = ExtResource("7_bdhmt")
 game = NodePath("../../../..")

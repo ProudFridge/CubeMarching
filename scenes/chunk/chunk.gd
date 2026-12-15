@@ -13,6 +13,7 @@ var static_body: StaticBody3D
 
 var scalar_grid: Array = []
 var chunk_position: Vector3i
+var is_generated: bool = false
 #static var max_height: int = 100
 
 
@@ -44,6 +45,7 @@ func generate_chunk() -> void:
 	
 	add_child.call_deferred(mesh_instance)
 	add_child.call_deferred(static_body)
+	is_generated = true
 
 
 ## Generates the voxel grid using the parent's 3d noise
