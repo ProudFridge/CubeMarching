@@ -5,8 +5,10 @@ var iso_value: float = 0.2
 static var color_gradient: Gradient = Gradient.new()
 
 var surface_noise: FastNoiseLite = FastNoiseLite.new()
-var generation_type: GENERATION_TYPE = GENERATION_TYPE.SPHERE
-
+var generation_type: GENERATION_TYPE = GENERATION_TYPE.SPHERE:
+	set(new_value):
+		generation_type = new_value
+		apply_noise_settings()
 # When the generation_type is equal to SPHERE, max_height refers to the maximum radius of the sphere
 var max_height: float = 50
 var player: Player
@@ -38,6 +40,18 @@ func _ready() -> void:
 	color_gradient.add_point(0.75, Color.DIM_GRAY)
 	#color_gradient.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CONSTANT
 	
+	#apply_noise_settings()
+		
+	#surface_noise.frequency = 0.001
+	surface_noise.frequency = 0.01
+	surface_noise.seed = randi()
+	
+	_generate_chunks()
+
+
+## Applies the proper noise settings for each generation type
+# TODO: Maybe replace this with a setting resource
+func apply_noise_settings() -> void:
 	# Test to generate a surface with no holes
 	if generation_type == GENERATION_TYPE.FLAT:
 		surface_noise.noise_type = FastNoiseLite.TYPE_CELLULAR
@@ -46,12 +60,6 @@ func _ready() -> void:
 	elif generation_type == GENERATION_TYPE.SPHERE:
 		surface_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
 		surface_noise.fractal_octaves = 5
-		
-	#surface_noise.frequency = 0.001
-	surface_noise.frequency = 0.01
-	surface_noise.seed = randi()
-	
-	_generate_chunks()
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(_delta: float) -> void:
@@ -111,20 +119,18 @@ static func are_threads_alive() -> bool:
 func _input(event: InputEvent) -> void:
 	# TODO: Fix terrain regeneration crashing when threads havent stopped generating chunks
 	if event.is_action_pressed("reload_mesh"):
-		for thread: Thread in _thread_pool:
-			if thread.is_alive():
-				push_warning("Chunk generation is still ongoing")
-				return
-				
-		for chunk: Chunk in _chunks:
-			chunk.queue_free()
-		
-		_chunks.clear()
-		_generate_chunks.call_deferred()
+		if are_threads_alive():
+			push_warning("Chunk generation is still ongoing")
+		else:
+			for chunk: Chunk in _chunks:
+				chunk.queue_free()
+			
+			_chunks.clear()
+			_generate_chunks.call_deferred()
 		
 		
-		#_clear_static_body()
-		surface_noise.seed = randi()
+			#_clear_static_body()
+			surface_noise.seed = randi()
 
 func add_chunk_to_queue(chunk: Chunk) -> void:
 	_generation_queue.append(chunk)
