@@ -5,6 +5,7 @@
 [ext_resource type="Script" uid="uid://bnatk1fx7tics" path="res://scenes/game/ui/label.gd" id="3_0sr1o"]
 [ext_resource type="PackedScene" uid="uid://dm7ybl7ruvp0y" path="res://scenes/test/ball/ball.tscn" id="4_kelw5"]
 [ext_resource type="Script" uid="uid://djwq6jqc5lw3q" path="res://scenes/game/info_panel_container.gd" id="5_lfrn8"]
+[ext_resource type="Script" uid="uid://c7xe18idvcmim" path="res://scenes/game/generation_type_label.gd" id="6_5i0tg"]
 
 [sub_resource type="Environment" id="Environment_2m7xh"]
 background_color = Color(0.59012794, 0.787789, 0.84632766, 1)
@@ -106,3 +107,10 @@ script = ExtResource("5_lfrn8")
 layout_mode = 2
 fit_content = true
 autowrap_mode = 0
+
+[node name="GenerationTypeLabel" type="RichTextLabel" parent="InfoPanel/PanelContainer/VBoxContainer" unique_id=655783553 node_paths=PackedStringArray("game")]
+layout_mode = 2
+size_flags_vertical = 3
+fit_content = true
+script = ExtResource("6_5i0tg")
+game = NodePath("../../../..")

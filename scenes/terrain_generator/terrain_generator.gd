@@ -100,6 +100,14 @@ func _generate_chunks() -> void:
 		add_child(chunk)
 
 
+## Detects if any thread is still working
+static func are_threads_alive() -> bool:
+	for thread: Thread in _thread_pool:
+		if thread.is_alive():
+			return true
+	return false
+
+
 func _input(event: InputEvent) -> void:
 	# TODO: Fix terrain regeneration crashing when threads havent stopped generating chunks
 	if event.is_action_pressed("reload_mesh"):

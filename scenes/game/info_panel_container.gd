@@ -7,8 +7,9 @@ var text: Array[String] = [
 	"Space: Jump",
 	"E: Toggle the flashlight",
 	"R: Regenerate chunks",
+	"Tab: Cycle through generation types",
 	"Alt: Toggle flight",
-	"Q: Hide this window"
+	"Q: Hide this window",
 	
 ]
 
