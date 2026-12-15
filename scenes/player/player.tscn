@@ -49,6 +49,7 @@ hit_from_inside = true
 
 [node name="GPUParticles3D" type="GPUParticles3D" parent="." unique_id=566867396]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.8766364, 0)
+emitting = false
 amount = 16
 process_material = SubResource("ParticleProcessMaterial_gmlin")
 draw_pass_1 = SubResource("BoxMesh_lvxji")
